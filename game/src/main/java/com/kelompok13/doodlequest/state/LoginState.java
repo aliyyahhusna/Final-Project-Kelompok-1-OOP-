@@ -20,6 +20,7 @@ public final class LoginState extends GameState {
     private final StringBuilder password = new StringBuilder();
 
     private int selectedField = 0;
+    private double animationTime = 0;
 
     private boolean registerMode = false;
     private boolean busy = false;
@@ -32,10 +33,12 @@ public final class LoginState extends GameState {
 
     @Override
     public void update(double dt) {
+        animationTime += dt;
     }
 
     @Override
     public void draw(GraphicsContext gc) {
+
         view.draw(
                 gc,
                 username.toString(),
@@ -43,7 +46,8 @@ public final class LoginState extends GameState {
                 selectedField,
                 registerMode,
                 busy,
-                message
+                message,
+                animationTime
         );
     }
 

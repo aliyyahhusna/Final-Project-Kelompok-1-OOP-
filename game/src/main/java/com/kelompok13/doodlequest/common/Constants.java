@@ -12,7 +12,7 @@ public final class Constants {
     public static final double BOSS_HEIGHT = 175;
     public static final double PLATFORM_WIDTH = 180;
     public static final double PLATFORM_HEIGHT = 24;
-    public static final double LEVEL_1_HEIGHT = 2000;
+    public static final double LEVEL_1_HEIGHT = 4000;
     public static final double LEVEL_2_HEIGHT = 2500;
     public static final double LEVEL_3_BOSS_HEIGHT = 3000;
     public static final double LEVEL_INTRO_SECONDS = 2.0;
