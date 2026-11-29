@@ -14,22 +14,49 @@ import java.io.InputStream;
 
 public final class GameOverScreen {
 
-    private static final double CENTER_X = Constants.WIDTH / 2.0;
+    private static final double CENTER_X =
+            Constants.WIDTH / 2.0;
 
+    // FONT
     private static final String TITLE_FONT = "Bungee";
     private static final String BODY_FONT = "Changa One";
 
+    // COLOR PALETTE
+    private static final Color DARK_BROWN =
+            Color.web("#4A3028");
+
+    private static final Color BROWN =
+            Color.web("#654331");
+
+    private static final Color BROWN_LIGHT =
+            Color.web("#B28D78");
+
+    private static final Color GOLD =
+            Color.web("#FFE08A");
+
+    private static final Color GOLD_DARK =
+            Color.web("#D9A64C");
+
+    private static final Color CREAM =
+            Color.web("#FFF0C5");
+
+    // BACKGROUND
     private final ParallaxBackground background =
             new ParallaxBackground();
 
+    // IMAGE ASSETS
     private final Image home;
     private final Image homeHover;
+
     private final Image replay;
     private final Image replayHover;
+
     private final Image starActive;
     private final Image starInactive;
+
     private final Image scorePanel;
 
+    // CONSTRUCTOR
     public GameOverScreen() {
 
         home = loadImage("home.png");
@@ -44,15 +71,21 @@ public final class GameOverScreen {
         scorePanel = loadImage("score_panel.png");
     }
 
+    // LOAD IMAGE
     private Image loadImage(String filename) {
 
-        String path = "/images/ui/gameover/" + filename;
+        String path =
+                "/images/ui/gameover/" + filename;
 
         try (InputStream stream =
                      getClass().getResourceAsStream(path)) {
 
             if (stream == null) {
-                System.err.println("Asset tidak ditemukan: " + path);
+
+                System.err.println(
+                        "Asset tidak ditemukan: " + path
+                );
+
                 return null;
             }
 
@@ -60,84 +93,123 @@ public final class GameOverScreen {
 
         } catch (Exception e) {
 
-            System.err.println("Gagal memuat asset: " + filename);
+            System.err.println(
+                    "Gagal memuat asset: " + filename
+            );
+
             return null;
         }
     }
 
+    // MAIN DRAW
     public void draw(
             GraphicsContext gc,
             int score,
             int selectedButton,
-            double animationTime
+            double animationTime,
+            String saveStatus
     ) {
 
-        // =====================================
-        // BACKGROUND
-        // =====================================
+        gc.save();
 
+        // BACKGROUND
         background.draw(gc, 0);
 
-        gc.setFill(Color.rgb(10, 31, 55, 0.38));
+        gc.setFill(Color.rgb(10, 31, 55, 0.30));
 
         gc.fillRect(
-                0, 0,
+                0,
+                0,
                 Constants.WIDTH,
                 Constants.HEIGHT
         );
 
+        gc.setTextAlign(TextAlignment.CENTER);
 
-        double panelX = 250;
-        double panelY = 95;
-        double panelW = 780;
+        // MAIN PANEL
+        double panelW = 620;
         double panelH = 550;
 
-        gc.setFill(Color.rgb(0, 0, 0, 0.25));
+        double panelX = CENTER_X - panelW / 2;
+        double panelY = 85;
+
+        // Shadow
+        gc.setFill(Color.rgb(0, 0, 0, 0.35));
 
         gc.fillRoundRect(
                 panelX + 7,
                 panelY + 9,
                 panelW,
                 panelH,
-                38, 38
+                34,
+                34
         );
 
-        gc.setFill(Color.rgb(18, 54, 78, 0.94));
+        // Main brown panel
+        gc.setFill(BROWN);
 
         gc.fillRoundRect(
                 panelX,
                 panelY,
                 panelW,
                 panelH,
-                38, 38
+                34,
+                34
         );
 
-        gc.setStroke(Color.web("#C5D9E4"));
-        gc.setLineWidth(3);
+        // Dark brown outer border
+        gc.setStroke(DARK_BROWN);
+        gc.setLineWidth(5);
 
         gc.strokeRoundRect(
                 panelX,
                 panelY,
                 panelW,
                 panelH,
-                38, 38
+                34,
+                34
         );
 
+        // Inner highlight
+        gc.setStroke(
+                Color.rgb(255, 228, 172, 0.38)
+        );
 
+        gc.setLineWidth(2);
 
-        gc.setTextAlign(TextAlignment.CENTER);
+        gc.strokeRoundRect(
+                panelX + 7,
+                panelY + 7,
+                panelW - 14,
+                panelH - 14,
+                27,
+                27
+        );
+
+        // Gold accent
+        gc.setFill(GOLD_DARK);
+
+        gc.fillRoundRect(
+                CENTER_X - 65,
+                panelY,
+                130,
+                7,
+                7,
+                7
+        );
+
+        // GAME OVER TITLE
+        double titleY =
+                180 + Math.sin(animationTime * 1.5) * 3;
 
         gc.setFont(Font.font(
                 TITLE_FONT,
                 FontWeight.BOLD,
-                57
+                55
         ));
 
-        double titleY =
-                190 + Math.sin(animationTime * 1.5) * 2;
-
         // Brown shadow
-        gc.setFill(Color.web("#805334"));
+        gc.setFill(DARK_BROWN);
 
         gc.fillText(
                 "GAME OVER",
@@ -145,8 +217,8 @@ public final class GameOverScreen {
                 titleY + 3
         );
 
-        // Cream gold title
-        gc.setFill(Color.web("#FFE28C"));
+        // Gold title
+        gc.setFill(GOLD);
 
         gc.fillText(
                 "GAME OVER",
@@ -154,43 +226,56 @@ public final class GameOverScreen {
                 titleY
         );
 
+        // STARS
+        drawStars(
+                gc,
+                score,
+                animationTime
+        );
 
-        drawStars(gc, score, animationTime);
-
-
-
+        // FINAL SCORE
         drawScorePanel(gc, score);
 
-
+        // HOME BUTTON
         drawButton(
                 gc,
                 home,
                 homeHover,
-                500,
-                505,
+                CENTER_X - 140,
+                485,
                 selectedButton == 0,
                 "HOME"
         );
 
-
+        // REPLAY BUTTON
         drawButton(
                 gc,
                 replay,
                 replayHover,
-                655,
-                505,
+                CENTER_X + 15,
+                485,
                 selectedButton == 1,
                 "REPLAY"
         );
 
-
-        gc.setFill(Color.WHITE);
-
+        // KEYBOARD INSTRUCTIONS
         gc.setFont(Font.font(
                 BODY_FONT,
-                FontWeight.NORMAL,
+                FontWeight.BOLD,
                 18
         ));
+
+        // Shadow
+        gc.setFill(DARK_BROWN);
+
+        gc.fillText(
+                "←  →  SELECT     |     ENTER  CONFIRM",
+                CENTER_X + 2,
+                687
+        );
+
+        // Cream text
+        gc.setFill(CREAM);
 
         gc.fillText(
                 "←  →  SELECT     |     ENTER  CONFIRM",
@@ -198,11 +283,10 @@ public final class GameOverScreen {
                 685
         );
 
-        gc.setTextAlign(TextAlignment.LEFT);
+        gc.restore();
     }
 
-
-    // STAR DISPLAY
+    // DRAW STARS
     private void drawStars(
             GraphicsContext gc,
             int score,
@@ -229,11 +313,14 @@ public final class GameOverScreen {
                     ? starActive
                     : starInactive;
 
-            if (star == null) continue;
+            if (star == null) {
+                continue;
+            }
 
             double size = sizes[i];
 
             double x = centers[i] - size / 2;
+
             double y = 225 + (104 - size) / 2;
 
             double alpha = Math.max(
@@ -268,7 +355,7 @@ public final class GameOverScreen {
     ) {
 
         double x = CENTER_X - 225;
-        double y = 360;
+        double y = 350;
 
         double width = 450;
         double height = 115;
@@ -286,42 +373,61 @@ public final class GameOverScreen {
 
         } else {
 
-            gc.setFill(Color.web("#987665"));
+            gc.setFill(BROWN_LIGHT);
 
             gc.fillRoundRect(
-                    x, y,
-                    width, height,
-                    22, 22
+                    x,
+                    y,
+                    width,
+                    height,
+                    22,
+                    22
+            );
+
+            gc.setStroke(DARK_BROWN);
+            gc.setLineWidth(3);
+
+            gc.strokeRoundRect(
+                    x,
+                    y,
+                    width,
+                    height,
+                    22,
+                    22
             );
         }
 
-
-        double starOffsetX = 105;
-        double starOffsetY = 18;
-
+        // Star icon
         if (starActive != null) {
 
             drawImageFit(
                     gc,
                     starActive,
-                    x + starOffsetX,
-                    y + starOffsetY,
+                    x + 105,
+                    y + 18,
                     70,
                     65
             );
         }
 
-        // SCORE TEXT
         double scoreX = x + 280;
 
-        gc.setTextAlign(TextAlignment.CENTER);
-        gc.setFill(Color.WHITE);
-
+        // FINAL SCORE
         gc.setFont(Font.font(
                 BODY_FONT,
                 FontWeight.BOLD,
-                22
+                23
         ));
+
+        gc.setFill(DARK_BROWN);
+
+        gc.fillText(
+                "FINAL SCORE",
+                scoreX + 2,
+                y + 45
+        );
+
+        gc.setFill(GOLD);
 
         gc.fillText(
                 "FINAL SCORE",
@@ -329,21 +435,31 @@ public final class GameOverScreen {
                 y + 43
         );
 
+        // SCORE NUMBER
         gc.setFont(Font.font(
                 BODY_FONT,
                 FontWeight.BOLD,
-                36
+                38
         ));
+
+        gc.setFill(DARK_BROWN);
+
+        gc.fillText(
+                String.valueOf(score),
+                scoreX + 2,
+                y + 89
+        );
+
+        gc.setFill(GOLD);
 
         gc.fillText(
                 String.valueOf(score),
                 scoreX,
-                y + 86
+                y + 87
         );
     }
 
-
-
+    // BUTTON
     private void drawButton(
             GraphicsContext gc,
             Image normal,
@@ -371,24 +487,59 @@ public final class GameOverScreen {
                     boxW,
                     boxH
             );
+
+        } else {
+
+            gc.setFill(DARK_BROWN);
+
+            gc.fillRoundRect(
+                    x,
+                    y,
+                    boxW,
+                    boxH,
+                    18,
+                    18
+            );
+
+            gc.setFill(GOLD);
+
+            gc.fillRoundRect(
+                    x + 6,
+                    y + 6,
+                    boxW - 12,
+                    boxH - 12,
+                    14,
+                    14
+            );
         }
 
-        gc.setTextAlign(TextAlignment.CENTER);
-        gc.setFill(Color.WHITE);
-
+        // Button label
         gc.setFont(Font.font(
                 BODY_FONT,
                 FontWeight.BOLD,
-                22
+                23
         ));
+
+        // Brown shadow
+        gc.setFill(DARK_BROWN);
+
+        gc.fillText(
+                label,
+                x + boxW / 2 + 2,
+                607
+        );
+
+        // Gold text
+        gc.setFill(GOLD);
 
         gc.fillText(
                 label,
                 x + boxW / 2,
-                625
+                605
         );
     }
 
+    // IMAGE FIT
     private void drawImageFit(
             GraphicsContext gc,
             Image image,
@@ -397,6 +548,10 @@ public final class GameOverScreen {
             double boxW,
             double boxH
     ) {
+
+        if (image == null) {
+            return;
+        }
 
         double imageW = image.getWidth();
         double imageH = image.getHeight();
@@ -428,9 +583,17 @@ public final class GameOverScreen {
     // STAR RATING
     private int getStarCount(int score) {
 
-        if (score >= 300) return 3;
-        if (score >= 100) return 2;
-        if (score > 0) return 1;
+        if (score >= 300) {
+            return 3;
+        }
+
+        if (score >= 100) {
+            return 2;
+        }
+
+        if (score > 0) {
+            return 1;
+        }
 
         return 0;
     }
