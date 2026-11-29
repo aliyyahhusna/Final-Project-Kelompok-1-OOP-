@@ -17,6 +17,34 @@ public final class LoginScreen {
     private static final double CENTER_X =
             Constants.WIDTH / 2.0;
 
+
+    // COLOR PALETTE
+    private static final Color BROWN_DARK =
+            Color.web("#65483D");
+
+    private static final Color BROWN_MEDIUM =
+            Color.web("#987567");
+
+    private static final Color BROWN_LIGHT =
+            Color.web("#B28D78");
+
+    private static final Color GOLD =
+            Color.web("#FFE08A");
+
+    private static final Color GOLD_DARK =
+            Color.web("#D9A64C");
+
+    private static final Color CREAM =
+            Color.web("#FFF0C5");
+
+    private static final Color CREAM_LIGHT =
+            Color.web("#FFF6DC");
+
+    private static final Color TEXT_BROWN =
+            Color.web("#5C4035");
+
+
+    // MAIN DRAW
     public void draw(
             GraphicsContext gc,
             String username,
@@ -28,6 +56,7 @@ public final class LoginScreen {
             double animationTime
     ) {
 
+        // Background
         background.draw(gc, 0);
 
         gc.setFill(Color.rgb(245, 250, 255, 0.18));
@@ -39,88 +68,102 @@ public final class LoginScreen {
 
         drawStars(gc, animationTime);
 
-
         double floatingY =
                 Math.sin(animationTime * 1.3) * 4;
 
         gc.setTextAlign(TextAlignment.CENTER);
 
+
+        // GAME TITLE
         gc.setFont(Font.font(
-                "Poppins",
-                FontWeight.EXTRA_BOLD,
-                65
+                "Bungee",
+                FontWeight.BOLD,
+                72
         ));
 
-        gc.setFill(Color.rgb(255, 255, 255, 0.35));
-
+        // Shadow
+        gc.setFill(BROWN_DARK);
         gc.fillText(
                 "DOODLE QUEST",
-                CENTER_X + 3,
-                115 + floatingY + 3
+                CENTER_X + 4,
+                115 + floatingY + 4
         );
 
-        gc.setFill(Color.web("#173b59"));
-
+        gc.setFill(GOLD);
         gc.fillText(
                 "DOODLE QUEST",
                 CENTER_X,
                 115 + floatingY
         );
 
-        gc.setFont(Font.font("Poppins", 25));
-        gc.setFill(Color.WHITE);
 
+        // SUBTITLE
+        gc.setFont(Font.font(
+                "Poppins",
+                FontWeight.BOLD,
+                24
+        ));
+
+        String subtitle = registerMode
+                ? "✦ BEGIN YOUR ADVENTURE! ✦"
+                : "✦ WELCOME BACK, ADVENTURER! ✦";
+
+        gc.setFill(BROWN_DARK);
         gc.fillText(
-                registerMode
-                        ? "BEGIN YOUR ADVENTURE!"
-                        : "WELCOME BACK, ADVENTURER!",
+                subtitle,
+                CENTER_X + 2,
+                170 + floatingY + 2
+        );
+
+        gc.setFill(CREAM_LIGHT);
+        gc.fillText(
+                subtitle,
                 CENTER_X,
                 170 + floatingY
         );
 
 
+        // MAIN PANEL
         double panelX = 330;
         double panelY = 205;
         double panelW = 620;
         double panelH = 405;
 
-        gc.setFill(Color.rgb(12, 39, 62, 0.35));
-
-        gc.fillRoundRect(
-                panelX + 8,
-                panelY + 10,
-                panelW,
-                panelH,
-                38,
-                38
-        );
-
-
-        gc.setFill(Color.web("#173e59"));
-
+        gc.setFill(BROWN_MEDIUM);
         gc.fillRoundRect(
                 panelX,
                 panelY,
                 panelW,
                 panelH,
-                38,
-                38
+                36,
+                36
         );
 
-        gc.setStroke(Color.rgb(255, 255, 255, 0.25));
-        gc.setLineWidth(2);
-
+        // Border
+        gc.setStroke(BROWN_DARK);
+        gc.setLineWidth(5);
         gc.strokeRoundRect(
                 panelX,
                 panelY,
                 panelW,
                 panelH,
-                38,
-                38
+                36,
+                36
         );
 
-        gc.setFill(Color.web("#f5bd45"));
+        // Inner highlight
+        gc.setStroke(Color.rgb(255, 228, 172, 0.38));
+        gc.setLineWidth(2);
+        gc.strokeRoundRect(
+                panelX + 7,
+                panelY + 7,
+                panelW - 14,
+                panelH - 14,
+                29,
+                29
+        );
 
+        gc.setFill(GOLD_DARK);
         gc.fillRoundRect(
                 CENTER_X - 65,
                 panelY,
@@ -131,32 +174,30 @@ public final class LoginScreen {
         );
 
 
-        gc.setFill(Color.WHITE);
-
+        // LOGIN / REGISTER HEADING
         gc.setFont(Font.font(
-                "Poppins",
+                "Changa One",
                 FontWeight.BOLD,
-                34
+                registerMode ? 33 : 39
         ));
 
+        gc.setFill(BROWN_DARK);
+        gc.fillText(
+                registerMode ? "CREATE ACCOUNT" : "LOGIN",
+                CENTER_X + 2,
+                274
+        );
+
+        gc.setFill(GOLD);
         gc.fillText(
                 registerMode ? "CREATE ACCOUNT" : "LOGIN",
                 CENTER_X,
-                275
-        );
-
-        gc.setFont(Font.font("Poppins", 15));
-        gc.setFill(Color.web("#c8e3f3"));
-
-        gc.fillText(
-                registerMode
-                        ? "Join the Doodle Quest adventure"
-                        : "Enter your account to continue",
-                CENTER_X,
-                305
+                272
         );
 
 
+
+        // USERNAME FIELD
         drawField(
                 gc,
                 "USERNAME",
@@ -168,7 +209,7 @@ public final class LoginScreen {
         );
 
 
-
+        // PASSWORD FIELD
         drawField(
                 gc,
                 "PASSWORD",
@@ -180,80 +221,98 @@ public final class LoginScreen {
         );
 
 
-        double buttonX = 420;
-        double buttonY = 520;
-        double buttonW = 440;
+        // LOGIN / REGISTER BUTTON
+        double buttonX = 410;
+        double buttonY = 505;
+        double buttonW = 460;
         double buttonH = 58;
 
-        gc.setFill(Color.rgb(0, 0, 0, 0.25));
-
+        gc.setFill(Color.rgb(69, 43, 32, 0.35));
         gc.fillRoundRect(
-                buttonX + 4,
+                buttonX,
                 buttonY + 5,
                 buttonW,
                 buttonH,
-                20,
-                20
+                18,
+                18
         );
 
         gc.setFill(
-                busy
-                        ? Color.web("#799d8b")
-                        : Color.web("#4a9b6b")
+                busy ? Color.web("#D0B676") : GOLD
         );
-
         gc.fillRoundRect(
                 buttonX,
                 buttonY,
                 buttonW,
                 buttonH,
-                20,
-                20
+                18,
+                18
         );
 
-        gc.setStroke(Color.rgb(255, 255, 255, 0.35));
-        gc.setLineWidth(2);
-
+        gc.setStroke(BROWN_DARK);
+        gc.setLineWidth(3);
         gc.strokeRoundRect(
                 buttonX,
                 buttonY,
                 buttonW,
                 buttonH,
-                20,
-                20
+                18,
+                18
         );
 
-        gc.setFill(Color.WHITE);
-
         gc.setFont(Font.font(
-                "Poppins",
+                "Changa One",
                 FontWeight.BOLD,
-                23
+                27
         ));
 
+        gc.setFill(TEXT_BROWN);
         gc.fillText(
                 busy
                         ? "PLEASE WAIT..."
                         : registerMode ? "REGISTER" : "LOGIN",
                 CENTER_X,
-                buttonY + 37
+                buttonY + 38
         );
 
 
+        // STATUS MESSAGE
+        gc.setFont(Font.font(
+                "Poppins",
+                FontWeight.BOLD,
+                14
+        ));
 
-        gc.setFont(Font.font("Poppins", 14));
-        gc.setFill(Color.web("#f5e7b2"));
-
+        gc.setFill(CREAM_LIGHT);
         gc.fillText(
                 message == null ? "" : message,
-                CENTER_X,
-                600
+                CENTER_X,305
         );
 
 
+        // KEYBOARD INSTRUCTIONS
+        gc.setFont(Font.font(
+                "Poppins",
+                FontWeight.MEDIUM,
+                15
+        ));
 
-        gc.setFont(Font.font("Poppins", 15));
-        gc.setFill(Color.WHITE);
+        // Shadow
+        gc.setFill(Color.rgb(35, 36, 41, 0.8));
+
+        gc.fillText(
+                "↑  ↓  NAVIGATE     |     ENTER  SUBMIT",
+                CENTER_X + 1,
+                661
+        );
+
+        gc.fillText(
+                "F2  LOGIN / REGISTER     |     ESC  BACK",
+                CENTER_X + 1,
+                691
+        );
+
+        gc.setFill(CREAM_LIGHT);
 
         gc.fillText(
                 "↑  ↓  NAVIGATE     |     ENTER  SUBMIT",
@@ -271,6 +330,7 @@ public final class LoginScreen {
     }
 
 
+    // DRAW USERNAME / PASSWORD FIELD
     private void drawField(
             GraphicsContext gc,
             String label,
@@ -284,19 +344,7 @@ public final class LoginScreen {
         double width = 460;
         double height = 65;
 
-        gc.setFill(Color.rgb(0, 0, 0, 0.15));
-
-        gc.fillRoundRect(
-                x + 3,
-                y + 4,
-                width,
-                height,
-                16,
-                16
-        );
-
-        gc.setFill(Color.web("#f7fbff"));
-
+        gc.setFill(CREAM);
         gc.fillRoundRect(
                 x,
                 y,
@@ -306,13 +354,9 @@ public final class LoginScreen {
                 16
         );
 
-        gc.setStroke(
-                selected
-                        ? Color.web("#f5bd45")
-                        : Color.web("#c5dce9")
-        );
-
-        gc.setLineWidth(selected ? 3.5 : 1.5);
+        // Border
+        gc.setStroke(selected ? GOLD_DARK : BROWN_DARK);
+        gc.setLineWidth(selected ? 4 : 2.5);
 
         gc.strokeRoundRect(
                 x,
@@ -323,9 +367,9 @@ public final class LoginScreen {
                 16
         );
 
+        // Label
         gc.setTextAlign(TextAlignment.LEFT);
-
-        gc.setFill(Color.web("#315675"));
+        gc.setFill(TEXT_BROWN);
 
         gc.setFont(Font.font(
                 "Poppins",
@@ -339,13 +383,20 @@ public final class LoginScreen {
                 y + 20
         );
 
+        // Hide password
+        String safeValue = value == null ? "" : value;
+
         String display = passwordField
-                ? "*".repeat(value.length())
-                : value;
+                ? "*".repeat(safeValue.length())
+                : safeValue;
 
-        gc.setFont(Font.font("Poppins", 18));
+        gc.setFont(Font.font(
+                "Poppins",
+                FontWeight.MEDIUM,
+                18
+        ));
 
-        gc.setFill(Color.web("#173b59"));
+        gc.setFill(TEXT_BROWN);
 
         gc.fillText(
                 display,
@@ -353,15 +404,15 @@ public final class LoginScreen {
                 y + 48
         );
 
+        // Indikator field aktif
         if (selected) {
-
-            gc.setFill(Color.web("#f5bd45"));
+            gc.setFill(GOLD_DARK);
 
             gc.fillOval(
                     x + width - 27,
                     y + 27,
-                    8,
-                    8
+                    9,
+                    9
             );
         }
 
@@ -369,7 +420,7 @@ public final class LoginScreen {
     }
 
 
-
+    // ANIMATED STARS
     private void drawStars(
             GraphicsContext gc,
             double animationTime
@@ -396,7 +447,10 @@ public final class LoginScreen {
             double size = 3 + pulse * 4;
 
             gc.setFill(
-                    Color.rgb(255, 255, 255, 0.35 + pulse * 0.5)
+                    Color.rgb(
+                            255, 245, 204,
+                            0.35 + pulse * 0.5
+                    )
             );
 
             gc.fillOval(

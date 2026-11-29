@@ -19,10 +19,8 @@ public final class Hud implements GameObserver {
     private int score = 0;
     private double height = 0;
 
-    // =====================================
-    // BROWN & GOLD COLOR PALETTE
-    // =====================================
 
+    // COLOR PALETTE
     private static final Color DARK_BROWN =
             Color.web("#704B38");
 
@@ -33,7 +31,7 @@ public final class Hud implements GameObserver {
             Color.web("#AA8470");
 
     private static final Color PANEL_LIGHT =
-            Color.web("#BE9A82");
+            Color.web("#FFE08A");
 
     private static final Color GOLD =
             Color.web("#FFE08A");
@@ -44,10 +42,8 @@ public final class Hud implements GameObserver {
     private static final Color WHITE =
             Color.WHITE;
 
-    // =====================================
-    // HEART ASSETS
-    // =====================================
 
+    // HEART ASSETS
     private final Image heartFull;
     private final Image heartEmpty;
 
@@ -72,10 +68,8 @@ public final class Hud implements GameObserver {
         );
     }
 
-    // =====================================
-    // GAME OBSERVER
-    // =====================================
 
+    // GAME OBSERVER
     @Override
     public void onGameUpdated(
             int lev,
@@ -90,10 +84,8 @@ public final class Hud implements GameObserver {
         height = maxH;
     }
 
-    // =====================================
-    // DRAW HUD
-    // =====================================
 
+    // DRAW HUD
     public void draw(GraphicsContext gc) {
 
         gc.save();
@@ -110,15 +102,13 @@ public final class Hud implements GameObserver {
                 gc, 1030, 18, 230, 68
         );
 
-        // =================================
-        // LEVEL
-        // =================================
 
+        // LEVEL
         drawInnerPanel(
                 gc, 34, 29, 100, 60
         );
 
-        gc.setFill(CREAM);
+        gc.setFill(PANEL_BROWN);
         gc.setFont(Font.font(
                 "Poppins",
                 FontWeight.BOLD,
@@ -127,7 +117,7 @@ public final class Hud implements GameObserver {
 
         gc.fillText("LEVEL", 47, 49);
 
-        gc.setFill(WHITE);
+        gc.setFill(DARK_BROWN);
         gc.setFont(Font.font(
                 "Poppins",
                 FontWeight.EXTRA_BOLD,
@@ -140,15 +130,13 @@ public final class Hud implements GameObserver {
                 77
         );
 
-        // =================================
-        // LIVES / HEARTS
-        // =================================
 
+        // LIVES / HEARTS
         drawInnerPanel(
                 gc, 143, 29, 210, 60
         );
 
-        gc.setFill(CREAM);
+        gc.setFill(PANEL_BROWN);
         gc.setFont(Font.font(
                 "Poppins",
                 FontWeight.BOLD,
@@ -173,15 +161,13 @@ public final class Hud implements GameObserver {
             );
         }
 
-        // =================================
-        // SCORE
-        // =================================
 
+        // SCORE
         drawInnerPanel(
                 gc, 362, 29, 244, 60
         );
 
-        gc.setFill(CREAM);
+        gc.setFill(PANEL_BROWN);
         gc.setFont(Font.font(
                 "Poppins",
                 FontWeight.BOLD,
@@ -190,7 +176,7 @@ public final class Hud implements GameObserver {
 
         gc.fillText("SKOR", 376, 49);
 
-        gc.setFill(WHITE);
+        gc.setFill(DARK_BROWN);
         gc.setFont(Font.font(
                 "Poppins",
                 FontWeight.EXTRA_BOLD,
@@ -203,15 +189,13 @@ public final class Hud implements GameObserver {
                 77
         );
 
-        // =================================
-        // HEIGHT
-        // =================================
 
+        // HEIGHT
         drawInnerPanel(
                 gc, 1041, 27, 208, 50
         );
 
-        gc.setFill(CREAM);
+        gc.setFill(PANEL_BROWN);
         gc.setFont(Font.font(
                 "Poppins",
                 FontWeight.BOLD,
@@ -220,7 +204,7 @@ public final class Hud implements GameObserver {
 
         gc.fillText("TINGGI", 1054, 45);
 
-        gc.setFill(WHITE);
+        gc.setFill(DARK_BROWN);
         gc.setFont(Font.font(
                 "Poppins",
                 FontWeight.EXTRA_BOLD,
@@ -236,10 +220,8 @@ public final class Hud implements GameObserver {
         gc.restore();
     }
 
-    // =====================================
-    // OUTER PANEL
-    // =====================================
 
+    // OUTER PANEL
     private void drawOuterPanel(
             GraphicsContext gc,
             double x,
@@ -285,10 +267,8 @@ public final class Hud implements GameObserver {
         );
     }
 
-    // =====================================
-    // INNER PANEL
-    // =====================================
 
+    // INNER PANEL
     private void drawInnerPanel(
             GraphicsContext gc,
             double x,

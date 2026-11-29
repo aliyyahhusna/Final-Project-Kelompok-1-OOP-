@@ -12,21 +12,28 @@ import com.kelompok13.doodlequest.platform.PlatformType;
 import com.kelompok13.doodlequest.player.CollisionSystem;
 import com.kelompok13.doodlequest.player.Player;
 import com.kelompok13.doodlequest.ui.Hud;
+import com.kelompok13.doodlequest.ui.LevelTransitionScreen;
 import com.kelompok13.doodlequest.ui.ParallaxBackground;
+import com.kelompok13.doodlequest.audio.AudioManager;
 
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.input.KeyCode;
 import javafx.scene.paint.Color;
-import javafx.scene.text.Font;
 
 import java.util.ArrayList;
 import java.util.List;
 
 public final class PlayingState extends GameState {
 
-    private final GameManager game = GameManager.getInstance();
+    private final GameManager game =
+            GameManager.getInstance();
+
     private final Hud hud = new Hud();
+
     private final Camera2D camera = new Camera2D();
+
+    private final LevelTransitionScreen transitionScreen =
+            new LevelTransitionScreen();
 
     private final ParallaxBackground level1Background =
             new ParallaxBackground("level1_vertical");
@@ -35,30 +42,56 @@ public final class PlayingState extends GameState {
             new ParallaxBackground("level2");
 
 
-    // Menghubungkan generator dengan daftar platform di gameplay.
-    private final LevelGenerator generator = new LevelGenerator();
-    private final List<Platform> platforms = new ArrayList<>();
+    // PLATFORM SYSTEM
+    private final LevelGenerator generator =
+            new LevelGenerator();
 
-    // Menggunakan player dan collision system yang sudah tersedia.
-    private final Player player = new Player(580, 500);
-    private final CollisionSystem collision = new CollisionSystem();
+    private final List<Platform> platforms =
+            new ArrayList<>();
 
+
+    // PLAYER SYSTEM
+    private final Player player =
+            new Player(580, 500);
+
+    private final CollisionSystem collision =
+            new CollisionSystem();
+
+
+    // LEVEL DATA
     private LevelConfig levelConfig;
+
     private double lastPlatformY;
 
     private double heightThisLevel = 0;
+
     private double levelStartY = 500;
+
     private double highestWorldY = 500;
+
     private double previousLevelHeight = 0;
 
     private int scoredSteps = 0;
 
+
+    // LEVEL TRANSITION
     private boolean transitioning = false;
+
     private boolean bossZone = false;
+
     private double transitionSeconds = 0;
+
+    private double transitionElapsed = 0;
+
     private int nextLevel = 1;
 
-    public PlayingState(StateManager manager, boolean restart) {
+
+    // CONSTRUCTOR
+    public PlayingState(
+            StateManager manager,
+            boolean restart
+    ) {
+
         super(manager);
 
         if (restart) {
@@ -68,46 +101,63 @@ public final class PlayingState extends GameState {
         setupLevel();
     }
 
-    // Menyiapkan posisi player dan platform untuk level aktif.
+
+    // SETUP LEVEL
     private void setupLevel() {
 
         camera.reset();
+
         platforms.clear();
 
-        levelConfig = LevelConfig.getConfig(game.getLevel());
+        levelConfig =
+                LevelConfig.getConfig(game.getLevel());
 
-        // Menyiapkan pijakan aman untuk awal permainan.
-        Platform startingPlatform = PlatformFactory.create(
-                PlatformType.NORMAL,
-                580,
-                580
-        );
+        // Starting platform
+        Platform startingPlatform =
+                PlatformFactory.create(
+                        PlatformType.NORMAL,
+                        580,
+                        580
+                );
 
         platforms.add(startingPlatform);
 
-        // Membuat platform awal di atas pijakan pertama.
+        // Generate initial platforms
         List<Platform> initialPlatforms =
-                generator.generate(levelConfig, 480, 12);
+                generator.generate(
+                        levelConfig,
+                        480,
+                        12
+                );
 
         platforms.addAll(initialPlatforms);
 
-        // Menyimpan posisi platform paling atas yang sudah dibuat.
-        lastPlatformY = 480 -
-                (11 * levelConfig.getVerticalSpacing());
+        lastPlatformY =
+                480 - (11 * levelConfig.getVerticalSpacing());
 
-        // Player ditempatkan tepat di atas platform awal.
+        // Reset player position
         player.spawnAt(580, 580);
+
         player.bounce();
 
+        // Reset level progress
         levelStartY = player.getY();
+
         highestWorldY = levelStartY;
+
         heightThisLevel = 0;
+
         scoredSteps = 0;
+
         bossZone = false;
     }
 
+
+    // ENTER STATE
     @Override
     public void onEnter() {
+        AudioManager.stopMenuMusic();
+
         game.addObserver(hud);
 
         hud.onGameUpdated(
@@ -118,24 +168,32 @@ public final class PlayingState extends GameState {
         );
     }
 
+
+    // EXIT STATE
     @Override
     public void onExit() {
         game.removeObserver(hud);
     }
 
+
+    // UPDATE
     @Override
     public void update(double dt) {
 
-        // Menghentikan gameplay sementara selama pergantian level.
+
+        // LEVEL TRANSITION UPDATE
         if (transitioning) {
 
             transitionSeconds -= dt;
+
+            transitionElapsed += dt;
 
             if (transitionSeconds <= 0) {
 
                 transitioning = false;
 
                 previousLevelHeight += heightThisLevel;
+
                 game.setLevel(nextLevel);
 
                 setupLevel();
@@ -144,21 +202,32 @@ public final class PlayingState extends GameState {
             return;
         }
 
-        // Memperbarui gerakan player.
+
+        // PLAYER UPDATE
         player.update(dt);
 
-        // Memperbarui semua platform, termasuk moving platform.
+
+        // PLATFORM UPDATE
         for (Platform platform : platforms) {
+
             platform.update(dt);
         }
 
-        // Mengecek apakah player mendarat pada platform.
-        collision.checkPlatforms(player, platforms);
 
-        // Kamera mengikuti posisi player saat bergerak ke atas.
+        // COLLISION
+
+
+        collision.checkPlatforms(
+                player,
+                platforms
+        );
+
+
+        // CAMERA
         camera.follow(player.getY());
 
-        // Menyimpan posisi tertinggi yang sudah dicapai player.
+
+        // HEIGHT CALCULATION
         highestWorldY = Math.min(
                 highestWorldY,
                 player.getY()
@@ -169,73 +238,98 @@ public final class PlayingState extends GameState {
                 levelStartY - highestWorldY
         );
 
-        // Tinggi total tetap dihitung dari level sebelumnya.
         game.setMaxHeight(
                 previousLevelHeight + heightThisLevel
         );
 
-        // Skor bertambah setiap kenaikan 100 unit.
-        int currentSteps = (int) (heightThisLevel / 100);
+
+        // SCORE CALCULATION
+        int currentSteps =
+                (int) (heightThisLevel / 100);
 
         if (currentSteps > scoredSteps) {
-            game.addScore((currentSteps - scoredSteps) * 10);
+
+            game.addScore(
+                    (currentSteps - scoredSteps) * 10
+            );
+
             scoredSteps = currentSteps;
         }
 
-        // Menambah platform baru ketika kamera bergerak naik.
+
+        // GENERATE PLATFORMS
         extendPlatforms();
 
-        // Menghapus platform yang sudah tidak dibutuhkan.
+
+        // REMOVE INACTIVE PLATFORMS
         platforms.removeIf(platform ->
-                !platform.isActive() ||
-                        platform.getY() >
-                                camera.getY() + Constants.HEIGHT + 300
+                !platform.isActive()
+                        || platform.getY() >
+                        camera.getY()
+                                + Constants.HEIGHT
+                                + 300
         );
 
-        // Mengurangi nyawa ketika player jatuh melewati layar.
+
+        // CHECK PLAYER FALL
         boolean fell = collision.checkFall(
                 player,
                 camera.getY() + Constants.HEIGHT
         );
 
         if (fell) {
-
             if (game.getLives() <= 0) {
-                manager.change(new GameOverState(manager));
+
+                manager.change(
+                        new GameOverState(manager)
+                );
+
                 return;
             }
 
             respawnPlayer();
+
             return;
         }
 
+        // CHECK GAME OVER
         if (game.getLives() <= 0) {
-            manager.change(new GameOverState(manager));
+
+            manager.change(
+                    new GameOverState(manager)
+            );
+
             return;
         }
 
-        // Perpindahan level berdasarkan ketinggian player.
-        if (game.getLevel() == 1 &&
-                heightThisLevel >= levelConfig.getTargetHeight()) {
+
+        // LEVEL PROGRESSION
+        if (game.getLevel() == 1
+                && heightThisLevel >=
+                levelConfig.getTargetHeight()) {
 
             startTransition(2);
 
-        } else if (game.getLevel() == 2 &&
-                heightThisLevel >= levelConfig.getTargetHeight()) {
+        } else if (game.getLevel() == 2
+                && heightThisLevel >=
+                levelConfig.getTargetHeight()) {
 
             startTransition(3);
 
-        } else if (game.getLevel() == 3 &&
-                heightThisLevel >= levelConfig.getTargetHeight()) {
+        } else if (game.getLevel() == 3
+                && heightThisLevel >=
+                levelConfig.getTargetHeight()) {
 
             bossZone = true;
         }
     }
 
-    // Membuat platform tambahan di atas platform terakhir.
+
+    // EXTEND PLATFORMS
     private void extendPlatforms() {
 
-        double upperLimit = camera.getY() - 300;
+        double upperLimit =
+                camera.getY() - 300;
 
         while (lastPlatformY > upperLimit) {
 
@@ -248,19 +342,18 @@ public final class PlayingState extends GameState {
 
             platforms.addAll(newPlatforms);
 
-            // Posisi terakhir diperbarui agar tidak mengulang platform.
             lastPlatformY -=
                     8 * levelConfig.getVerticalSpacing();
         }
     }
 
-    // Menyiapkan pijakan baru setelah player kehilangan nyawa.
+
+    // RESPAWN PLAYER
     private void respawnPlayer() {
 
         double safeY =
                 camera.getY() + Constants.HEIGHT - 100;
 
-        // Menambah platform normal untuk tempat respawn.
         platforms.add(
                 PlatformFactory.create(
                         PlatformType.NORMAL,
@@ -270,11 +363,16 @@ public final class PlayingState extends GameState {
         );
 
         player.spawnAt(580, safeY);
-        player.makeInvulnerable(Player.INVULNERABLE_SECONDS);
+
+        player.makeInvulnerable(
+                Player.INVULNERABLE_SECONDS
+        );
+
         player.bounce();
     }
 
-    // Mengatur waktu transisi sebelum masuk level selanjutnya.
+
+    // START LEVEL TRANSITION
     private void startTransition(int targetLevel) {
 
         if (transitioning) {
@@ -282,18 +380,29 @@ public final class PlayingState extends GameState {
         }
 
         nextLevel = targetLevel;
+
         transitioning = true;
 
-        transitionSeconds = Constants.LEVEL_INTRO_SECONDS;
+        transitionSeconds =
+                Constants.LEVEL_INTRO_SECONDS;
+
+        transitionElapsed = 0;
 
         player.stopMoving();
     }
 
+
+    // KEY PRESSED
     @Override
     public void onKeyPressed(KeyCode k) {
 
-        if (k == KeyCode.P || k == KeyCode.ESCAPE) {
-            manager.change(new PausedState(manager, this));
+        if (k == KeyCode.P
+                || k == KeyCode.ESCAPE) {
+
+            manager.change(
+                    new PausedState(manager, this)
+            );
+
             return;
         }
 
@@ -301,37 +410,53 @@ public final class PlayingState extends GameState {
             return;
         }
 
-        if (k == KeyCode.A || k == KeyCode.LEFT) {
+        if (k == KeyCode.A
+                || k == KeyCode.LEFT) {
+
             player.setMovingLeft(true);
         }
 
-        if (k == KeyCode.D || k == KeyCode.RIGHT) {
+        if (k == KeyCode.D
+                || k == KeyCode.RIGHT) {
+
             player.setMovingRight(true);
         }
 
-        // Tombol bantuan untuk menguji nyawa.
+        // Test lives
         if (k == KeyCode.H) {
+
             game.loseLife();
         }
 
-        // Tombol pengujian kemenangan sementara.
+        // Test victory
         if (k == KeyCode.B && bossZone) {
-            manager.change(new VictoryState(manager));
+
+            manager.change(
+                    new VictoryState(manager)
+            );
         }
     }
 
+
+    // KEY RELEASED
     @Override
     public void onKeyReleased(KeyCode k) {
 
-        if (k == KeyCode.A || k == KeyCode.LEFT) {
+        if (k == KeyCode.A
+                || k == KeyCode.LEFT) {
+
             player.setMovingLeft(false);
         }
 
-        if (k == KeyCode.D || k == KeyCode.RIGHT) {
+        if (k == KeyCode.D
+                || k == KeyCode.RIGHT) {
+
             player.setMovingRight(false);
         }
     }
 
+
+    // DRAW
     @Override
     public void draw(GraphicsContext gc) {
 
@@ -339,7 +464,8 @@ public final class PlayingState extends GameState {
                 ? nextLevel
                 : game.getLevel();
 
-        // Menentukan warna background sesuai level.
+
+        // BACKGROUND COLOR
         Color bg = level == 1
                 ? Color.web("#a0d9f2")
                 : level == 2
@@ -356,42 +482,54 @@ public final class PlayingState extends GameState {
         );
 
 
-        // Menggambar background sesuai level aktif.
+        // BACKGROUND
         if (level == 1) {
 
-            level1Background.draw(gc, camera.getY());
+            level1Background.draw(
+                    gc,
+                    camera.getY()
+            );
 
         } else if (level == 2) {
 
-            level2Background.draw(gc, camera.getY());
+            level2Background.draw(
+                    gc,
+                    camera.getY()
+            );
 
         } else if (level == 3) {
 
-            // Background Level 3 menggunakan warna polos.
-            gc.setFill(Color.web("#9fb0dd"));
+            gc.setFill(
+                    Color.web("#9fb0dd")
+            );
+
             gc.fillRect(
                     0,
                     0,
                     Constants.WIDTH,
                     Constants.HEIGHT
             );
-
         }
 
 
-        // Menggeser gambar objek sesuai posisi kamera.
+        // WORLD OBJECTS
         gc.save();
-        gc.translate(0, -camera.getY());
 
-        // Menampilkan seluruh platform yang masih aktif.
+        gc.translate(
+                0,
+                -camera.getY()
+        );
+
+        // Draw platforms
         for (Platform platform : platforms) {
 
             if (!platform.isActive()) {
                 continue;
             }
 
-            // Bentuk sementara jika sprite platform belum tersedia.
-            gc.setFill(Color.web("#468a59"));
+            gc.setFill(
+                    Color.web("#468a59")
+            );
 
             gc.fillRoundRect(
                     platform.getX(),
@@ -402,55 +540,25 @@ public final class PlayingState extends GameState {
                     12
             );
 
-            // Menggambar aset platform jika gambarnya tersedia.
             platform.draw(gc);
         }
 
-        // Player digambar sesuai posisi di dunia permainan.
+        // Draw player
         player.draw(gc);
 
         gc.restore();
 
-        // HUD tetap berada di posisi layar.
+
+        // HUD
         hud.draw(gc);
 
-        // Menampilkan layar transisi level.
+        // LEVEL TRANSITION SCREEN
         if (transitioning) {
 
-            gc.setFill(Color.rgb(7, 20, 43, 0.78));
-
-            gc.fillRect(
-                    0,
-                    0,
-                    Constants.WIDTH,
-                    Constants.HEIGHT
-            );
-
-            gc.setFill(Color.WHITE);
-            gc.setFont(Font.font("Poppins", 75));
-
-            gc.fillText(
-                    "LEVEL " + nextLevel,
-                    490,
-                    310
-            );
-
-            gc.setFont(Font.font("Poppins", 43));
-
-            gc.fillText(
-                    nextLevel == 2
-                            ? "FROZEN PEAKS"
-                            : "BEYOND THE SKY",
-                    nextLevel == 2 ? 480 : 445,
-                    382
-            );
-
-            gc.setFont(Font.font("Poppins", 25));
-
-            gc.fillText(
-                    "GET READY!",
-                    555,
-                    445
+            transitionScreen.draw(
+                    gc,
+                    nextLevel,
+                    transitionElapsed
             );
         }
     }
