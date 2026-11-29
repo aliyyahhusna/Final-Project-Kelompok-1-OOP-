@@ -29,7 +29,11 @@ public final class PlayingState extends GameState {
     private final Camera2D camera = new Camera2D();
 
     private final ParallaxBackground level1Background =
-            new ParallaxBackground();
+            new ParallaxBackground("level1_vertical");
+
+    private final ParallaxBackground level2Background =
+            new ParallaxBackground("level2");
+
 
     // Menghubungkan generator dengan daftar platform di gameplay.
     private final LevelGenerator generator = new LevelGenerator();
@@ -351,10 +355,29 @@ public final class PlayingState extends GameState {
                 Constants.HEIGHT
         );
 
-        // Background parallax sementara tersedia untuk Level 1.
+
+        // Menggambar background sesuai level aktif.
         if (level == 1) {
+
             level1Background.draw(gc, camera.getY());
+
+        } else if (level == 2) {
+
+            level2Background.draw(gc, camera.getY());
+
+        } else if (level == 3) {
+
+            // Background Level 3 menggunakan warna polos.
+            gc.setFill(Color.web("#9fb0dd"));
+            gc.fillRect(
+                    0,
+                    0,
+                    Constants.WIDTH,
+                    Constants.HEIGHT
+            );
+
         }
+
 
         // Menggeser gambar objek sesuai posisi kamera.
         gc.save();

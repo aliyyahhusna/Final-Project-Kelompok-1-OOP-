@@ -74,10 +74,10 @@ public final class MenuState extends GameState {
         gc.setFill(Color.rgb(16, 54, 81, 0.48));
 
         gc.fillRoundRect(
-                CENTER_X - 245,
+                CENTER_X - 225,
                 307,
-                490,
-                290,
+                450,
+                215,
                 34,
                 34
         );
@@ -98,14 +98,6 @@ public final class MenuState extends GameState {
                 Color.web("#6a91bc")
         );
 
-        // 7. Petunjuk keyboard
-        gc.setFill(Color.WHITE);
-        gc.setFont(Font.font("Poppins", 20));
-        gc.fillText(
-                "↑ ↓ PILIH   •   ENTER KONFIRMASI",
-                CENTER_X,
-                565
-        );
 
 
         gc.setTextAlign(TextAlignment.LEFT);
@@ -125,7 +117,6 @@ public final class MenuState extends GameState {
         double x = CENTER_X - width / 2;
         double topY = y - height / 2;
 
-        // Bayangan tombol
         gc.setFill(Color.rgb(10, 36, 56, 0.35));
 
         gc.fillRoundRect(
