@@ -101,11 +101,35 @@ public final class PlayingState extends GameState {
 
         platforms.add(startingPlatform);
 
+
         // Membuat platform awal di atas pijakan pertama.
         List<Platform> initialPlatforms =
                 generator.generate(levelConfig, 480, 12);
 
         platforms.addAll(initialPlatforms);
+        // Membuat MovingEnemy awal untuk Level 2.
+        if (game.getLevel() == 2) {
+
+            for (int i = 2; i < initialPlatforms.size(); i += 3) {
+
+                Platform platform = initialPlatforms.get(i);
+
+                // Posisi horizontal berdasarkan platform.
+                double enemyX = platform.getX()
+                        + (platform.getWidth() - 64) / 2;
+
+                // Posisi musuh di atas permukaan platform.
+                double enemyY = platform.getY() - 64 - 10;
+
+                enemies.add(
+                        EnemyFactory.createEnemy(
+                                EnemyType.MOVING,
+                                enemyX,
+                                enemyY
+                        )
+                );
+            }
+        }
 
         // Menyimpan posisi platform paling atas yang sudah dibuat.
         lastPlatformY = 480 -
@@ -213,7 +237,15 @@ public final class PlayingState extends GameState {
                 spawnNextEnemy();
             }
         }
+        // Membersihkan Enemy Level 2.
+        if (game.getLevel() == 2) {
 
+            enemies.removeIf(enemy ->
+                    !enemy.isActive()
+                            || enemy.getY() >
+                            camera.getY() + Constants.HEIGHT + 200
+            );
+        }
         // Menyimpan posisi tertinggi yang sudah dicapai player.
         highestWorldY = Math.min(
                 highestWorldY,
@@ -329,7 +361,29 @@ public final class PlayingState extends GameState {
 
             platforms.addAll(newPlatforms);
 
-            // Posisi terakhir diperbarui agar tidak mengulang platform.
+            // Spawn MovingEnemy berdasarkan platform baru di Level 2.
+            if (game.getLevel() == 2) {
+
+                for (int i = 2; i < newPlatforms.size(); i += 3) {
+
+                    Platform platform = newPlatforms.get(i);
+
+                    double enemyX = platform.getX()
+                            + (platform.getWidth() - 64) / 2;
+
+                    double enemyY = platform.getY() - 64 - 10;
+
+                    enemies.add(
+                            EnemyFactory.createEnemy(
+                                    EnemyType.MOVING,
+                                    enemyX,
+                                    enemyY
+                            )
+                    );
+                }
+            }
+
+            // Cukup diperbarui SATU KALI.
             lastPlatformY -=
                     8 * levelConfig.getVerticalSpacing();
         }
