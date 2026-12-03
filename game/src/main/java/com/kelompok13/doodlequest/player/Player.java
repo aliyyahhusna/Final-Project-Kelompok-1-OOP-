@@ -3,7 +3,10 @@ package com.kelompok13.doodlequest.player;
 import com.kelompok13.doodlequest.common.Constants;
 import com.kelompok13.doodlequest.common.GameObject;
 import javafx.scene.canvas.GraphicsContext;
+import javafx.scene.image.Image;
 import javafx.scene.paint.Color;
+
+import java.io.InputStream;
 
 /**
  * Pemain Doodle Quest.
@@ -23,16 +26,26 @@ public class Player extends GameObject {
 
     // Nilai awal untuk playtest. Tuning lewat playtest, jangan dikali rasio resolusi.
     public static final double GRAVITY = 1500;          // unit/detik^2
-    public static final double JUMP_SPEED = 900;        // tinggi lompatan ~ v^2 / (2g) = 270 unit
-    public static final double MOVE_SPEED = 360;        // unit/detik
+    public static final double JUMP_SPEED = 1200;        // tinggi lompatan ~ v^2 / (2g) = 270 unit
+    public static final double MOVE_SPEED = 460;        // unit/detik
     public static final double MAX_FALL_SPEED = 1400;   // batas kecepatan jatuh
-    public static final double INVULNERABLE_SECONDS = 1.2;
+    public static final double INVULNERABLE_SECONDS = 1.9;
+
+    // Lokasi gambar karakter (taruh file PNG-nya di folder resources).
+    private static final String SPRITE_PATH = "/images/player/frog.png";
+
+    // Dimuat saat pertama kali digambar (bukan saat class dibuat), supaya
+    // PlayerCollisionTest tetap bisa jalan tanpa JavaFX.
+    private static Image sprite;
+    private static boolean spriteLoaded = false;
 
     private double velocityX = 0;
     private double velocityY = 0;
 
     private boolean movingLeft = false;
     private boolean movingRight = false;
+
+    private boolean facingRight = true;
 
     private double previousBottom;
     private double invulnerableTimer = 0;
@@ -59,6 +72,11 @@ public class Player extends GameObject {
         if (movingRight) {
             velocityX += MOVE_SPEED;
         }
+        if (velocityX > 0) {
+            facingRight = true;
+        } else if (velocityX < 0) {
+            facingRight = false;
+        }
         x += velocityX * dt;
         x = Math.max(0, Math.min(Constants.WIDTH - width, x));
 
@@ -82,9 +100,39 @@ public class Player extends GameObject {
             return;
         }
 
-        // Tampilan sementara sampai sprite dari Raqiqah siap.
-        gc.setFill(Color.web("#4778c8"));
-        gc.fillRoundRect(x, y, width, height, 18, 18);
+        Image image = getSprite();
+
+        if (image == null) {
+            // Cadangan kalau gambar tidak ditemukan: kotak biru seperti sebelumnya.
+            gc.setFill(Color.web("#4778c8"));
+            gc.fillRoundRect(x, y, width, height, 18, 18);
+            return;
+        }
+
+        if (facingRight) {
+            gc.drawImage(image, x, y, width, height);
+        } else {
+            // Gambar dibalik horizontal saat karakter menghadap kiri.
+            gc.save();
+            gc.translate(x + width, y);
+            gc.scale(-1, 1);
+            gc.drawImage(image, 0, 0, width, height);
+            gc.restore();
+        }
+    }
+
+    private static Image getSprite() {
+        if (!spriteLoaded) {
+            spriteLoaded = true;
+            try (InputStream in = Player.class.getResourceAsStream(SPRITE_PATH)) {
+                if (in != null) {
+                    sprite = new Image(in);
+                }
+            } catch (Exception e) {
+                sprite = null;
+            }
+        }
+        return sprite;
     }
 
     /** Lompat otomatis. Dipanggil saat mendarat di platform atau setelah stomp. */
