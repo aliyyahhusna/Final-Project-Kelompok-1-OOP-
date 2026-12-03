@@ -4,6 +4,7 @@ package com.kelompok13.doodlequest.backend.score;
 import com.kelompok13.doodlequest.backend.user.AuthService;
 import com.kelompok13.doodlequest.backend.user.User;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -13,13 +14,20 @@ public class ScoreService {
     private final ScoreRepository scores;
     private final AuthService authService;
 
-    public ScoreService(ScoreRepository scores, AuthService authService) {
+    public ScoreService(
+            ScoreRepository scores,
+            AuthService authService
+    ) {
         this.scores = scores;
         this.authService = authService;
     }
 
-    // Menyimpan skor pemain yang sedang login
-    public ScoreResponse saveScore(String authorization, ScoreRequest request) {
+    // Menyimpan skor pemain yang sedang login.
+    @Transactional
+    public ScoreResponse saveScore(
+            String authorization,
+            ScoreRequest request
+    ) {
 
         User user = authService.requireUser(authorization);
 
@@ -31,7 +39,10 @@ public class ScoreService {
     }
 
     // Mengambil seluruh riwayat skor milik pemain
-    public List<ScoreResponse> getMyScores(String authorization) {
+    @Transactional(readOnly = true)
+    public List<ScoreResponse> getMyScores(
+            String authorization
+    ) {
 
         User user = authService.requireUser(authorization);
 
@@ -42,6 +53,8 @@ public class ScoreService {
     }
 
     // Mengambil skor tertinggi milik pemain
+    // 0 jika pemain belum memiliki riwayat skor
+    @Transactional(readOnly = true)
     public int getMyHighScore(String authorization) {
 
         User user = authService.requireUser(authorization);
@@ -53,7 +66,8 @@ public class ScoreService {
                 .orElse(0);
     }
 
-    // Mengambil 10 skor tertinggi seluruh pemain
+    // Mengambil 10 catatan skor tertinggi seluruh pemain.
+    @Transactional(readOnly = true)
     public List<ScoreResponse> getLeaderboard() {
 
         return scores.findTop10ByOrderByScoreDesc()
@@ -62,7 +76,7 @@ public class ScoreService {
                 .toList();
     }
 
-    // Mengubah data Score menjadi ScoreResponse
+    // Mengubah data Score menjadi ScoreResponse.
     private ScoreResponse toResponse(Score score) {
 
         return new ScoreResponse(
