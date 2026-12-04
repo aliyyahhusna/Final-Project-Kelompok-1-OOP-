@@ -33,8 +33,30 @@ public class Boss extends GameObject {
         );
     }
 
+    // BOSS_THREE_HIT_V1
+    private int health = 3;
+    private boolean vulnerable = false;
+
+    public int getHealth() {
+        return health;
+    }
+
+    public void setVulnerable(boolean value) {
+        vulnerable = value;
+    }
+
     public void defeat() {
-        active = false;
+        // Sebelum final battle, stomp hanya memantulkan Player.
+        if (!vulnerable || !active) {
+            return;
+        }
+
+        health--;
+
+        if (health <= 0) {
+            health = 0;
+            active = false;
+        }
     }
 
     @Override
@@ -110,21 +132,24 @@ public class Boss extends GameObject {
             double pressure = getPressure();
             // DQ_BOSS_SAFE_GAP_V2: 205 unit aman, 55 unit saat pressure maksimum.
             double gap = 205 - 150 * pressure;
-            double targetY = playerY + 80 + gap;
+             // BOSS_STOMP_FIX_V1
+            // Acuan ketinggian terbaik kodok,
+            // bukan posisi kodok saat sedang turun.
+            double targetY = progressAnchorY + 80 + gap;
 
             // Kejar cepat jika tertinggal jauh: sampai 780 unit/detik.
             // Ini catch-up terkendali, bukan teleport ke posisi kodok.
             double distance = Math.abs(targetY - y);
             double verticalSpeed = Math.min(640, 130 + distance * 1.7);
             double step = verticalSpeed * dt;
+            // Boss boleh mengejar ke atas,
+            // tetapi tidak ikut turun bersama kodok.
             if (targetY < y) {
                 y -= Math.min(step, y - targetY);
-            } else {
-                y += Math.min(step, targetY - y);
             }
 
             // Jangan pernah naik melewati posisi badan kodok.
-            y = Math.max(y, playerY + 12);
+            y = Math.max(y, progressAnchorY + 12);
 
             double targetX = playerX + 40 - width / 2;
             double dx = targetX - x;
@@ -142,6 +167,20 @@ public class Boss extends GameObject {
 
         gc.save();
         gc.translate(x, y);
+
+        // BOSS HP BAR
+        gc.setFill(Color.rgb(30, 20, 48, 0.85));
+        gc.fillRoundRect(22, -30, 181, 18, 9, 9);
+
+        gc.setFill(vulnerable
+                ? Color.web("#ff527c")
+                : Color.web("#8c91a5"));
+
+        gc.fillRoundRect(
+                25, -27,
+                175.0 * health / 3.0,
+                12, 6, 6
+        );
 
         double flap = Math.sin(animationTime * 6) * 10;
         double glow = 0.45 + 0.25 * Math.sin(animationTime * 4);
