@@ -1,4 +1,5 @@
 package com.kelompok13.doodlequest.player;
+import javafx.geometry.Rectangle2D;
 
 import com.kelompok13.doodlequest.common.Constants;
 import com.kelompok13.doodlequest.common.GameObject;
@@ -26,7 +27,7 @@ public class Player extends GameObject {
 
     // Nilai awal untuk playtest. Tuning lewat playtest, jangan dikali rasio resolusi.
     public static final double GRAVITY = 1500;          // unit/detik^2
-    public static final double JUMP_SPEED = 1200;        // tinggi lompatan ~ v^2 / (2g) = 270 unit
+    public static final double JUMP_SPEED = 900;        // tinggi lompatan ~ v^2 / (2g) = 270 unit
     public static final double MOVE_SPEED = 460;        // unit/detik
     public static final double MAX_FALL_SPEED = 1400;   // batas kecepatan jatuh
     public static final double INVULNERABLE_SECONDS = 1.9;
@@ -87,6 +88,19 @@ public class Player extends GameObject {
         if (invulnerableTimer > 0) {
             invulnerableTimer = Math.max(0, invulnerableTimer - dt);
         }
+    }
+
+    // TIGHT_PLAYER_HITBOX_V1
+    // Hitbox kodok dibuat lebih mepet:
+    // sisi kiri/kanan lebih rapat, bagian atas dipotong.
+    @Override
+    public Rectangle2D getBounds() {
+        return new Rectangle2D(
+                x + 14,
+                y + 18,
+                width - 28,
+                height - 24
+        );
     }
 
     @Override
