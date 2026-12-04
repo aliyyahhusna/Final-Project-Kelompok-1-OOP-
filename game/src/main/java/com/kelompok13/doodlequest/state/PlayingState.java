@@ -339,6 +339,15 @@ public final class PlayingState extends GameState {
                 && boss != null
                 && boss.isActive()) {
 
+            // Boss baru bisa dikalahkan saat progres Level 3
+            // mencapai target 2900 unit.
+            double currentProgress = levelStartY
+                    - Math.min(highestWorldY, player.getY());
+
+            boss.setVulnerable(
+                    currentProgress >= levelConfig.getTargetHeight()
+            );
+
             boss.update(dt);
 
             // BOSS_PATROL_CHASE_V1
@@ -449,7 +458,7 @@ public final class PlayingState extends GameState {
                     );
 
             // Stomp kepala Boss menuju Victory.
-            if (bossDefeated) {
+            if (bossDefeated && !boss.isActive()) {
 
                 AudioManager.stopLevel1Music();
 
