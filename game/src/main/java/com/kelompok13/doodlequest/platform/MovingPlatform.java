@@ -5,11 +5,12 @@ import com.kelompok13.doodlequest.common.Constants;
 import com.kelompok13.doodlequest.player.Player;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.image.Image;
+import javafx.scene.paint.Color;
 
 public class MovingPlatform extends Platform {
 
-    // Gambar khusus untuk platform yang bergerak.
-    private static final Image PLATFORM_IMAGE = loadImage();
+    // Gambar moving platform berdasarkan level.
+    private final Image platformImage;
 
     // Kecepatan dan jarak gerak platform.
     private static final double MOVE_SPEED = 90;
@@ -18,24 +19,20 @@ public class MovingPlatform extends Platform {
     private final double startX;
     private int direction = 1;
 
+    // Constructor lama untuk menjaga kompatibilitas.
     public MovingPlatform(double x, double y) {
-        super(x, y);
-
-        // Posisi awal digunakan sebagai batas gerakan platform.
-        this.startX = x;
+        this(x, y, 1);
     }
 
-    // Mengambil gambar moving platform dari folder assets.
-    private static Image loadImage() {
-        var imageStream = MovingPlatform.class.getResourceAsStream(
-                "/images/platforms/moving_platform.png"
-        );
+    // Constructor dengan informasi level.
+    public MovingPlatform(double x, double y, int level) {
+        super(x, y, level);
 
-        if (imageStream == null) {
-            return null;
-        }
+        // Posisi awal digunakan sebagai batas gerakan.
+        this.startX = x;
 
-        return new Image(imageStream);
+        // Memuat gambar moving platform sesuai level.
+        this.platformImage = loadPlatformImage("moving");
     }
 
     // Menggerakkan platform ke kiri dan kanan.
@@ -74,18 +71,48 @@ public class MovingPlatform extends Platform {
     // Menampilkan gambar platform pada posisi terbarunya.
     @Override
     public void draw(GraphicsContext gc) {
-        if (!active || PLATFORM_IMAGE == null) {
+        if (!active) {
             return;
         }
 
-        gc.drawImage(PLATFORM_IMAGE, x, y, width, height);
-    }
+        if (platformImage != null) {
 
+            // Menjaga ketajaman gambar pixel art.
+            boolean previousSmoothing =
+                    gc.isImageSmoothing();
+
+            gc.setImageSmoothing(false);
+
+            // Menggambar sprite mengikuti posisi platform.
+            gc.drawImage(
+                    platformImage,
+                    x,
+                    y,
+                    width,
+                    height
+            );
+
+            gc.setImageSmoothing(previousSmoothing);
+
+        } else {
+
+            // Tampilan cadangan jika gambar gagal dimuat.
+            gc.setFill(Color.SADDLEBROWN);
+
+            gc.fillRoundRect(
+                    x,
+                    y,
+                    width,
+                    height,
+                    10,
+                    10
+            );
+        }
+    }
 
     @Override
     public void onLanded(Player player) {
         // Player tetap memantul meskipun platform bergerak.
         player.bounce();
     }
-
 }

@@ -1,0 +1,5 @@
+Doodle Quest project resources — assembled from the user-provided asset packs for use in this game only.
+Level 1 and Level 2 normal/moving: Pixel Platformer Tileset by reodesuxz.
+Level 2 breakable: Frozen Depths Free Sampler.
+Level 3: Pixel Platformer Sky and Cloud Tileset by reodesuxz.
+Do not redistribute as a standalone asset pack. Review original licenses before publishing source resources.

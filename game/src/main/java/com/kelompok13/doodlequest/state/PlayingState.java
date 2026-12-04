@@ -112,12 +112,13 @@ public final class PlayingState extends GameState {
         levelConfig =
                 LevelConfig.getConfig(game.getLevel());
 
-        // Starting platform
+        // Starting platform sesuai level yang sedang dimainkan.
         Platform startingPlatform =
                 PlatformFactory.create(
                         PlatformType.NORMAL,
                         580,
-                        580
+                        580,
+                        levelConfig.getLevelNumber()
                 );
 
         platforms.add(startingPlatform);
@@ -354,11 +355,13 @@ public final class PlayingState extends GameState {
         double safeY =
                 camera.getY() + Constants.HEIGHT - 100;
 
+        // Membuat platform respawn sesuai level saat ini.
         platforms.add(
                 PlatformFactory.create(
                         PlatformType.NORMAL,
                         580,
-                        safeY
+                        safeY,
+                        levelConfig.getLevelNumber()
                 )
         );
 
@@ -520,26 +523,15 @@ public final class PlayingState extends GameState {
                 -camera.getY()
         );
 
-        // Draw platforms
+        // Menggambar setiap platform menggunakan sprite masing-masing.
         for (Platform platform : platforms) {
 
+            // Platform yang sudah hancur tidak perlu digambar.
             if (!platform.isActive()) {
                 continue;
             }
 
-            gc.setFill(
-                    Color.web("#468a59")
-            );
-
-            gc.fillRoundRect(
-                    platform.getX(),
-                    platform.getY(),
-                    platform.getWidth(),
-                    platform.getHeight(),
-                    12,
-                    12
-            );
-
+            // Setiap jenis platform memiliki implementasi draw sendiri.
             platform.draw(gc);
         }
 
