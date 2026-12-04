@@ -42,7 +42,7 @@ public class LevelConfig {
                         1,
                         "Green Valley",
                         Constants.LEVEL_1_HEIGHT,
-                        100,
+                        120,
                         Set.of(
                                 PlatformType.NORMAL,
                                 PlatformType.MOVING
@@ -55,7 +55,7 @@ public class LevelConfig {
                         2,
                         "Frozen Peaks",
                         Constants.LEVEL_2_HEIGHT,
-                        85,
+                        145,
                         Set.of(
                                 PlatformType.NORMAL,
                                 PlatformType.MOVING,
@@ -69,7 +69,7 @@ public class LevelConfig {
                         3,
                         "Beyond the Sky",
                         Constants.LEVEL_3_BOSS_HEIGHT,
-                        70,
+                        165,
                         Set.of(
                                 PlatformType.NORMAL,
                                 PlatformType.MOVING,
