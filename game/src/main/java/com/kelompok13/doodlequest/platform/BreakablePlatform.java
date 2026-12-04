@@ -4,27 +4,26 @@ package com.kelompok13.doodlequest.platform;
 import com.kelompok13.doodlequest.player.Player;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.image.Image;
+import javafx.scene.paint.Color;
 
 public class BreakablePlatform extends Platform {
 
-    // Gambar khusus untuk platform yang bisa hancur.
-    private static final Image PLATFORM_IMAGE = loadImage();
+    // Gambar breakable platform berdasarkan level.
+    private final Image platformImage;
 
+    // Constructor lama untuk menjaga kompatibilitas.
     public BreakablePlatform(double x, double y) {
-        super(x, y);
+        this(x, y, 2);
     }
 
-    // Mengambil gambar breakable platform dari folder assets.
-    private static Image loadImage() {
-        var imageStream = BreakablePlatform.class.getResourceAsStream(
-                "/images/platforms/breakable_platform.png"
-        );
+    // Constructor dengan informasi level.
+    public BreakablePlatform(double x, double y, int level) {
+        super(x, y, level);
 
-        if (imageStream == null) {
-            return null;
-        }
-
-        return new Image(imageStream);
+        // Level 1 tidak memiliki aset breakable platform.
+        this.platformImage = this.level >= 2
+                ? loadPlatformImage("breakable")
+                : null;
     }
 
     // Platform tidak bergerak selama masih aktif.
@@ -36,23 +35,57 @@ public class BreakablePlatform extends Platform {
     // Menampilkan platform selama belum hancur.
     @Override
     public void draw(GraphicsContext gc) {
-        if (!active || PLATFORM_IMAGE == null) {
+
+        if (!active) {
             return;
         }
 
-        gc.drawImage(PLATFORM_IMAGE, x, y, width, height);
-    }
+        if (platformImage != null) {
 
+            // Menjaga ketajaman gambar pixel art.
+            boolean previousSmoothing =
+                    gc.isImageSmoothing();
+
+            gc.setImageSmoothing(false);
+
+            // Menggambar sprite sesuai posisi dan ukuran platform.
+            gc.drawImage(
+                    platformImage,
+                    x,
+                    y,
+                    width,
+                    height
+            );
+
+            gc.setImageSmoothing(previousSmoothing);
+
+        } else {
+
+            // Tampilan cadangan jika gambar gagal dimuat.
+            gc.setFill(Color.SLATEGRAY);
+
+            gc.fillRoundRect(
+                    x,
+                    y,
+                    width,
+                    height,
+                    10,
+                    10
+            );
+        }
+    }
 
     @Override
     public void onLanded(Player player) {
+
         if (!active) {
             return;
         }
 
         // Player memantul sebelum platform dihancurkan.
         player.bounce();
+
+        // Platform menjadi tidak aktif setelah diinjak.
         active = false;
     }
-
 }

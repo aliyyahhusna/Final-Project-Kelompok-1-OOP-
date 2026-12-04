@@ -147,20 +147,24 @@ public class LevelGenerator {
                     random.nextInt(availableTypes.size())
             );
 
+            // Membuat platform alternatif sesuai jenis dan level.
             platforms.add(
                     PlatformFactory.create(
                             branchType,
                             branchX,
-                            y + BRANCH_Y_OFFSET
+                            y + BRANCH_Y_OFFSET,
+                            config.getLevelNumber()
                     )
             );
         }
 
+        // Membuat platform utama sesuai tema level.
         platforms.add(
                 PlatformFactory.create(
                         PlatformType.NORMAL,
                         mainX,
-                        y
+                        y,
+                        config.getLevelNumber()
                 )
         );
 
