@@ -5,6 +5,7 @@ import com.kelompok13.doodlequest.audio.AudioManager;
 import com.kelompok13.doodlequest.common.Constants;
 import com.kelompok13.doodlequest.state.MenuState;
 import com.kelompok13.doodlequest.state.StateManager;
+import com.kelompok13.doodlequest.ui.FontManager;
 
 import javafx.application.Application;
 import javafx.scene.Scene;
@@ -19,6 +20,7 @@ public final class Main extends Application {
 
     @Override
     public void start(Stage stage) {
+        FontManager.initialize();
 
         // Initialize audio
         AudioManager.initialize();
