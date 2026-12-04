@@ -1,7 +1,7 @@
-
 package com.kelompok13.doodlequest.state;
 
 import com.kelompok13.doodlequest.core.GameManager;
+import com.kelompok13.doodlequest.audio.AudioManager;
 import com.kelompok13.doodlequest.ui.VictoryScreen;
 
 import javafx.scene.canvas.GraphicsContext;
@@ -9,8 +9,7 @@ import javafx.scene.input.KeyCode;
 
 public final class VictoryState extends GameState {
 
-    private final VictoryScreen view =
-            new VictoryScreen();
+    private final VictoryScreen view = new VictoryScreen();
 
     private final int finalScore;
 
@@ -23,8 +22,12 @@ public final class VictoryState extends GameState {
     public VictoryState(StateManager manager) {
         super(manager);
 
-        finalScore =
-                GameManager.getInstance().getScore();
+        finalScore = GameManager.getInstance().getScore();
+    }
+
+    @Override
+    public void onEnter() {
+        AudioManager.playVictory();
     }
 
     @Override
@@ -47,32 +50,41 @@ public final class VictoryState extends GameState {
     public void onKeyPressed(KeyCode key) {
 
         // NAVIGATION
-        if (key == KeyCode.LEFT ||
-                key == KeyCode.A) {
+        if (key == KeyCode.LEFT || key == KeyCode.A) {
 
-            selectedButton = 0;
+            if (selectedButton != 0) {
+                selectedButton = 0;
+                AudioManager.playButtonHover();
+            }
+            return;
         }
 
-        if (key == KeyCode.RIGHT ||
-                key == KeyCode.D) {
+        if (key == KeyCode.RIGHT || key == KeyCode.D) {
 
-            selectedButton = 1;
+            if (selectedButton != 1) {
+                selectedButton = 1;
+                AudioManager.playButtonHover();
+            }
+            return;
         }
 
         // CONFIRM
         if (key == KeyCode.ENTER) {
 
+            AudioManager.playButtonClick();
             executeSelection();
+            return;
         }
 
         // SHORTCUTS
         if (key == KeyCode.R) {
+            AudioManager.playButtonClick();
             restartGame();
+            return;
         }
 
-        if (key == KeyCode.M ||
-                key == KeyCode.ESCAPE) {
-
+        if (key == KeyCode.M || key == KeyCode.ESCAPE) {
+            AudioManager.playButtonClick();
             goToMenu();
         }
     }
@@ -88,12 +100,16 @@ public final class VictoryState extends GameState {
 
     private void restartGame() {
 
+        AudioManager.stopMenuMusic();
+
         manager.change(
                 new PlayingState(manager, true)
         );
     }
 
     private void goToMenu() {
+
+        AudioManager.stopMenuMusic();
 
         manager.change(
                 new MenuState(manager)

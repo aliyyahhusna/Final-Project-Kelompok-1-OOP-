@@ -1,4 +1,3 @@
-
 package com.kelompok13.doodlequest.ui;
 
 import com.kelompok13.doodlequest.common.Constants;
@@ -16,10 +15,10 @@ public final class VictoryScreen {
 
     // COLOR PALETTE
     private static final Color DARK_BROWN =
-            Color.web("#704B38");
+            Color.web("#4A3028");
 
     private static final Color BORDER_BROWN =
-            Color.web("#8D624B");
+            Color.web("#654331");
 
     private static final Color PANEL_BROWN =
             Color.web("#AA8470");
@@ -27,11 +26,18 @@ public final class VictoryScreen {
     private static final Color GOLD =
             Color.web("#FFE08A");
 
+    private static final Color GOLD_DARK =
+            Color.web("#D9A64C");
+
     private static final Color CREAM =
-            Color.web("#FFF4D6");
+            Color.web("#FFF0C5");
 
     private static final Color DARK_TEXT =
             Color.web("#704B38");
+
+    // FONT - SAME AS PAUSE SCREEN
+    private static final String TITLE_FONT = "Bungee";
+    private static final String BODY_FONT = "Changa One";
 
     public void draw(
             GraphicsContext gc,
@@ -68,7 +74,7 @@ public final class VictoryScreen {
 
         // TITLE
         gc.setFont(Font.font(
-                "Bungee",
+                TITLE_FONT,
                 FontWeight.EXTRA_BOLD,
                 72
         ));
@@ -114,6 +120,7 @@ public final class VictoryScreen {
                 panelH
         );
 
+        // DEFEATED TITLE
         gc.setFont(Font.font(
                 "Poppins",
                 FontWeight.BOLD,
@@ -144,7 +151,7 @@ public final class VictoryScreen {
         double scoreW = 310;
         double scoreH = 85;
 
-        gc.setFill(DARK_BROWN);
+        gc.setFill(DARK_TEXT);
 
         gc.fillRoundRect(
                 scoreX,
@@ -193,18 +200,20 @@ public final class VictoryScreen {
         );
 
         // BUTTONS
+        // HOME BUTTON
         drawButton(
                 gc,
                 "HOME",
-                CENTER_X - 115,
+                CENTER_X - 100,
                 panelY + 265,
                 selectedButton == 0
         );
 
+        // PLAY AGAIN BUTTON
         drawButton(
                 gc,
                 "PLAY AGAIN",
-                CENTER_X + 115,
+                CENTER_X + 100,
                 panelY + 265,
                 selectedButton == 1
         );
@@ -214,7 +223,7 @@ public final class VictoryScreen {
         gc.setFill(CREAM);
 
         gc.fillText(
-                "SELECT  |  ENTER CONFIRM",
+                "←  →  SELECT     |     ENTER CONFIRM",
                 CENTER_X,
                 625
         );
@@ -224,6 +233,7 @@ public final class VictoryScreen {
         gc.restore();
     }
 
+    // DRAW PANEL
     private void drawPanel(
             GraphicsContext gc,
             double x,
@@ -284,6 +294,7 @@ public final class VictoryScreen {
         );
     }
 
+    // DRAW BUTTON - SAME STYLE AS PAUSE SCREEN
     private void drawButton(
             GraphicsContext gc,
             String text,
@@ -298,12 +309,23 @@ public final class VictoryScreen {
         double x = centerX - width / 2;
         double y = centerY - height / 2;
 
-        // DEFAULT: DARK BROWN
-        // SELECTED: GOLD
+        // SHADOW
+        gc.setFill(Color.rgb(0, 0, 0, 0.25));
+
+        gc.fillRoundRect(
+                x + 4,
+                y + 5,
+                width,
+                height,
+                18,
+                18
+        );
+
+        // BUTTON BACKGROUND
+        // Selected = Gold
+        // Default = Dark Brown
         gc.setFill(
-                selected
-                        ? GOLD
-                        : DARK_BROWN
+                selected ? GOLD : DARK_BROWN
         );
 
         gc.fillRoundRect(
@@ -311,18 +333,17 @@ public final class VictoryScreen {
                 y,
                 width,
                 height,
-                17,
-                17
+                18,
+                18
         );
 
+        // BORDER
         gc.setStroke(
-                selected
-                        ? CREAM
-                        : BORDER_BROWN
+                selected ? CREAM : GOLD_DARK
         );
 
         gc.setLineWidth(
-                selected ? 3 : 2
+                selected ? 3 : 1.5
         );
 
         gc.strokeRoundRect(
@@ -330,20 +351,21 @@ public final class VictoryScreen {
                 y,
                 width,
                 height,
-                17,
-                17
+                18,
+                18
         );
 
+        // BUTTON TEXT
         gc.setFont(Font.font(
-                "Poppins",
-                FontWeight.EXTRA_BOLD,
-                19
+                BODY_FONT,
+                FontWeight.BOLD,
+                23
         ));
 
+        gc.setTextAlign(TextAlignment.CENTER);
+
         gc.setFill(
-                selected
-                        ? DARK_BROWN
-                        : GOLD
+                selected ? DARK_BROWN : GOLD
         );
 
         gc.fillText(
@@ -353,6 +375,7 @@ public final class VictoryScreen {
         );
     }
 
+    // DECORATIVE STARS
     private void drawStars(
             GraphicsContext gc,
             double animationTime

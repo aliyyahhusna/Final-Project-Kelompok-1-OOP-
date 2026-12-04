@@ -214,7 +214,7 @@ public final class MenuState extends GameState {
         double panelX = CENTER_X - 235;
         double panelY = 300;
         double panelW = 470;
-        double panelH = 280;
+        double panelH = 320;
 
         gc.setFill(PANEL_BROWN);
 
@@ -271,7 +271,7 @@ public final class MenuState extends GameState {
         drawButton(
                 gc,
                 "START GAME",
-                415,
+                405,
                 selectedButton == 0,
                 GOLD
         );
@@ -280,23 +280,27 @@ public final class MenuState extends GameState {
         String secondButtonText;
 
         if (loggingOut) {
-
             secondButtonText = "LOGGING OUT...";
-
         } else if (AuthSession.isLoggedIn()) {
-
             secondButtonText = "LOGOUT";
-
         } else {
-
             secondButtonText = "LOGIN";
         }
 
         drawButton(
                 gc,
                 secondButtonText,
-                510,
+                480,
                 selectedButton == 1,
+                GOLD
+        );
+
+        // LEADERBOARD BUTTON
+        drawButton(
+                gc,
+                "LEADERBOARD",
+                555,
+                selectedButton == 2,
                 GOLD
         );
 
@@ -307,13 +311,15 @@ public final class MenuState extends GameState {
                 14
         ));
 
+        gc.setTextAlign(TextAlignment.CENTER);
+
         // Shadow
         gc.setFill(DARK_BROWN);
 
         gc.fillText(
                 message == null ? "" : message,
                 CENTER_X + 1,
-                610 + 1
+                655 + 1
         );
 
         gc.setFill(CREAM);
@@ -321,7 +327,7 @@ public final class MenuState extends GameState {
         gc.fillText(
                 message == null ? "" : message,
                 CENTER_X,
-                610
+                655
         );
 
         gc.restore();
@@ -412,6 +418,7 @@ public final class MenuState extends GameState {
     }
 
     // KEYBOARD INPUT
+
     @Override
     public void onKeyPressed(KeyCode key) {
 
@@ -419,28 +426,51 @@ public final class MenuState extends GameState {
             return;
         }
 
+        // NAVIGATION UP
         if (key == KeyCode.UP || key == KeyCode.W) {
-            selectedButton = 0;
+
+            int previousButton = selectedButton;
+
+            selectedButton = (selectedButton + 2) % 3;
+
+            if (previousButton != selectedButton) {
+                AudioManager.playButtonHover();
+            }
+
             return;
         }
 
+        // NAVIGATION DOWN
         if (key == KeyCode.DOWN || key == KeyCode.S) {
-            selectedButton = 1;
+
+            int previousButton = selectedButton;
+
+            selectedButton = (selectedButton + 1) % 3;
+
+            if (previousButton != selectedButton) {
+                AudioManager.playButtonHover();
+            }
+
             return;
         }
 
+        // CONFIRM BUTTON
         if (key == KeyCode.ENTER) {
 
             if (selectedButton == 0) {
 
-                // START GAME
+                // START GAME - SPECIAL SOUND
+                AudioManager.playStartGame();
+
                 manager.change(
                         new PlayingState(manager, true)
                 );
 
-            } else {
+            } else if (selectedButton == 1) {
 
-                // LOGIN / LOGOUT
+                // LOGIN / LOGOUT - NORMAL CLICK SOUND
+                AudioManager.playButtonClick();
+
                 if (AuthSession.isLoggedIn()) {
                     logout();
                 } else {
@@ -448,20 +478,32 @@ public final class MenuState extends GameState {
                             new LoginState(manager)
                     );
                 }
+
+            } else if (selectedButton == 2) {
+
+                // LEADERBOARD - NORMAL CLICK SOUND
+                AudioManager.playButtonClick();
+
+                manager.change(
+                        new LeaderboardState(manager)
+                );
             }
 
             return;
         }
 
-        // Shortcut untuk Login
+        // SHORTCUT LOGIN
         if (key == KeyCode.L
                 && !AuthSession.isLoggedIn()) {
+
+            AudioManager.playButtonClick();
 
             manager.change(
                     new LoginState(manager)
             );
         }
     }
+
 
     // LOGOUT
     private void logout() {

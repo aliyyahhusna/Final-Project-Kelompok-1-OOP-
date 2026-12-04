@@ -1,4 +1,3 @@
-
 package com.kelompok13.doodlequest.state;
 
 import com.kelompok13.doodlequest.common.Constants;
@@ -157,7 +156,16 @@ public final class PlayingState extends GameState {
     // ENTER STATE
     @Override
     public void onEnter() {
+
         AudioManager.stopMenuMusic();
+
+        // PLAY LEVEL 1 MUSIC
+        // Musik hanya dimainkan ketika memasuki Level 1.
+        if (game.getLevel() == 1) {
+            AudioManager.playLevel1Music();
+        } else {
+            AudioManager.stopLevel1Music();
+        }
 
         game.addObserver(hud);
 
@@ -180,7 +188,6 @@ public final class PlayingState extends GameState {
     // UPDATE
     @Override
     public void update(double dt) {
-
 
         // LEVEL TRANSITION UPDATE
         if (transitioning) {
@@ -216,8 +223,6 @@ public final class PlayingState extends GameState {
 
 
         // COLLISION
-
-
         collision.checkPlatforms(
                 player,
                 platforms
@@ -279,7 +284,10 @@ public final class PlayingState extends GameState {
         );
 
         if (fell) {
+
             if (game.getLives() <= 0) {
+
+                AudioManager.stopLevel1Music();
 
                 manager.change(
                         new GameOverState(manager)
@@ -293,8 +301,11 @@ public final class PlayingState extends GameState {
             return;
         }
 
+
         // CHECK GAME OVER
         if (game.getLives() <= 0) {
+
+            AudioManager.stopLevel1Music();
 
             manager.change(
                     new GameOverState(manager)
@@ -392,6 +403,14 @@ public final class PlayingState extends GameState {
         transitionElapsed = 0;
 
         player.stopMoving();
+
+        // PLAY LEVEL TRANSITION SOUND
+        AudioManager.playLevelTransition();
+
+        // STOP LEVEL 1 MUSIC WHEN LEAVING LEVEL 1
+        if (targetLevel != 1) {
+            AudioManager.stopLevel1Music();
+        }
     }
 
 
@@ -433,6 +452,8 @@ public final class PlayingState extends GameState {
 
         // Test victory
         if (k == KeyCode.B && bossZone) {
+
+            AudioManager.stopLevel1Music();
 
             manager.change(
                     new VictoryState(manager)

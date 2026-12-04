@@ -1,6 +1,6 @@
-
 package com.kelompok13.doodlequest.state;
 
+import com.kelompok13.doodlequest.audio.AudioManager;
 import com.kelompok13.doodlequest.service.ApiAuthService;
 import com.kelompok13.doodlequest.service.AuthSession;
 import com.kelompok13.doodlequest.ui.LoginScreen;
@@ -38,7 +38,6 @@ public final class LoginState extends GameState {
 
     @Override
     public void draw(GraphicsContext gc) {
-
         view.draw(
                 gc,
                 username.toString(),
@@ -55,7 +54,6 @@ public final class LoginState extends GameState {
     public void onKeyTyped(String character) {
 
         if (busy || character == null) return;
-
         if (character.length() != 1) return;
 
         char c = character.charAt(0);
@@ -74,6 +72,7 @@ public final class LoginState extends GameState {
 
         if (k == KeyCode.ESCAPE) {
             if (!busy) {
+                AudioManager.playButtonClick();
                 manager.change(new MenuState(manager));
             }
             return;
@@ -81,13 +80,15 @@ public final class LoginState extends GameState {
 
         if (busy) return;
 
-        if (k == KeyCode.UP) {
-            selectedField = 0;
-            return;
-        }
+        if (k == KeyCode.UP || k == KeyCode.DOWN) {
 
-        if (k == KeyCode.DOWN) {
-            selectedField = 1;
+            int previousField = selectedField;
+
+            selectedField = (k == KeyCode.UP) ? 0 : 1;
+
+            if (previousField != selectedField) {
+                AudioManager.playButtonHover();
+            }
             return;
         }
 
@@ -102,7 +103,10 @@ public final class LoginState extends GameState {
         }
 
         if (k == KeyCode.F2) {
+            AudioManager.playButtonClick();
+
             registerMode = !registerMode;
+
             message = registerMode
                     ? "Create your account"
                     : "Welcome back!";
@@ -110,6 +114,7 @@ public final class LoginState extends GameState {
         }
 
         if (k == KeyCode.ENTER) {
+            AudioManager.playButtonClick();
             submit();
         }
     }

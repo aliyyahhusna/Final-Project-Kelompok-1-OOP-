@@ -1,7 +1,7 @@
-
 package com.kelompok13.doodlequest.state;
 
 import com.kelompok13.doodlequest.common.Constants;
+import com.kelompok13.doodlequest.audio.AudioManager;
 
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.input.KeyCode;
@@ -362,34 +362,33 @@ public final class PausedState extends GameState {
     }
 
     // KEYBOARD INPUT
+
     @Override
     public void onKeyPressed(KeyCode key) {
 
         // Direct resume
-        if (key == KeyCode.P ||
-                key == KeyCode.ESCAPE) {
-
+        if (key == KeyCode.P || key == KeyCode.ESCAPE) {
+            AudioManager.playButtonClick();
             resumeGame();
             return;
         }
 
         // Direct restart
         if (key == KeyCode.R) {
-
+            AudioManager.playButtonClick();
             restartGame();
             return;
         }
 
         // Direct main menu
         if (key == KeyCode.M) {
-
+            AudioManager.playButtonClick();
             goToMenu();
             return;
         }
 
         // Navigate UP
-        if (key == KeyCode.UP ||
-                key == KeyCode.W) {
+        if (key == KeyCode.UP || key == KeyCode.W) {
 
             selectedButton--;
 
@@ -397,12 +396,12 @@ public final class PausedState extends GameState {
                 selectedButton = 2;
             }
 
+            AudioManager.playButtonHover();
             return;
         }
 
         // Navigate DOWN
-        if (key == KeyCode.DOWN ||
-                key == KeyCode.S) {
+        if (key == KeyCode.DOWN || key == KeyCode.S) {
 
             selectedButton++;
 
@@ -410,11 +409,14 @@ public final class PausedState extends GameState {
                 selectedButton = 0;
             }
 
+            AudioManager.playButtonHover();
             return;
         }
 
         // Confirm selection
         if (key == KeyCode.ENTER) {
+
+            AudioManager.playButtonClick();
 
             switch (selectedButton) {
 
@@ -432,6 +434,7 @@ public final class PausedState extends GameState {
             }
         }
     }
+
 
     // RESUME
     private void resumeGame() {

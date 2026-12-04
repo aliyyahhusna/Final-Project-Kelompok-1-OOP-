@@ -1,4 +1,3 @@
-
 package com.kelompok13.doodlequest.state;
 
 import com.kelompok13.doodlequest.audio.AudioManager;
@@ -25,6 +24,8 @@ public final class GameOverState extends GameState {
 
     private double animationTime = 0;
 
+    // 0 = HOME
+    // 1 = PLAY AGAIN
     private int selectedButton = 1;
 
     private String saveStatus = "";
@@ -37,15 +38,20 @@ public final class GameOverState extends GameState {
         finalScore = GameManager.getInstance().getScore();
     }
 
+    // ENTER STATE
     @Override
     public void onEnter() {
 
         AudioManager.stopMenuMusic();
+
+        // GAME OVER SOUND
         AudioManager.playGameOver();
 
+        // SAVE SCORE TO BACKEND
         saveScore();
     }
 
+    // SAVE SCORE
     private void saveScore() {
 
         if (!AuthSession.isLoggedIn()) {
@@ -88,11 +94,13 @@ public final class GameOverState extends GameState {
         return "Score save failed: " + cause.getMessage();
     }
 
+    // UPDATE
     @Override
     public void update(double dt) {
         animationTime += dt;
     }
 
+    // DRAW
     @Override
     public void draw(GraphicsContext gc) {
 
@@ -105,30 +113,64 @@ public final class GameOverState extends GameState {
         );
     }
 
+    // KEYBOARD INPUT
     @Override
     public void onKeyPressed(KeyCode k) {
 
+        // LEFT / A
         if (k == KeyCode.LEFT || k == KeyCode.A) {
-            selectedButton = 0;
+
+            if (selectedButton != 0) {
+
+                selectedButton = 0;
+
+                AudioManager.playButtonHover();
+            }
+
+            return;
         }
 
+        // RIGHT / D
         if (k == KeyCode.RIGHT || k == KeyCode.D) {
-            selectedButton = 1;
+
+            if (selectedButton != 1) {
+
+                selectedButton = 1;
+
+                AudioManager.playButtonHover();
+            }
+
+            return;
         }
 
+        // ENTER
         if (k == KeyCode.ENTER) {
+
+            AudioManager.playButtonClick();
+
             executeSelection();
+            return;
         }
 
+        // RESTART SHORTCUT
         if (k == KeyCode.R) {
+
+            AudioManager.playButtonClick();
+
             restartGame();
+            return;
         }
 
+        // MAIN MENU SHORTCUT
         if (k == KeyCode.M || k == KeyCode.ESCAPE) {
+
+            AudioManager.playButtonClick();
+
             goToMenu();
         }
     }
 
+    // EXECUTE SELECTION
     private void executeSelection() {
 
         if (selectedButton == 0) {
@@ -138,11 +180,23 @@ public final class GameOverState extends GameState {
         }
     }
 
+    // RESTART
     private void restartGame() {
-        manager.change(new PlayingState(manager, true));
+
+        AudioManager.stopMenuMusic();
+
+        manager.change(
+                new PlayingState(manager, true)
+        );
     }
 
+    // MAIN MENU
     private void goToMenu() {
-        manager.change(new MenuState(manager));
+
+        AudioManager.stopLevel1Music();
+
+        manager.change(
+                new MenuState(manager)
+        );
     }
 }

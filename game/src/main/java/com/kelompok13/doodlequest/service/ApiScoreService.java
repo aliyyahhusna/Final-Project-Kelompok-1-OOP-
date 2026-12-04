@@ -1,11 +1,16 @@
 
 package com.kelompok13.doodlequest.service;
 
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
+
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
+import java.util.Comparator;
+import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
 public final class ApiScoreService {
@@ -18,6 +23,7 @@ public final class ApiScoreService {
                     .connectTimeout(Duration.ofSeconds(5))
                     .build();
 
+    private final ObjectMapper mapper = new ObjectMapper();
 
     // SAVE SCORE
     public CompletableFuture<String> saveScore(
@@ -52,7 +58,6 @@ public final class ApiScoreService {
         });
     }
 
-
     // GET PERSONAL BEST
     public CompletableFuture<Integer> getMyHighScore(
             String token
@@ -81,9 +86,60 @@ public final class ApiScoreService {
 
             try {
                 return Integer.parseInt(response.body().trim());
+
             } catch (NumberFormatException e) {
                 throw new RuntimeException(
                         "Format respons Personal Best tidak valid",
+                        e
+                );
+            }
+        });
+    }
+
+    // GET LEADERBOARD
+    public CompletableFuture<List<LeaderboardEntry>> getLeaderboard() {
+
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create(BASE_URL + "/leaderboard"))
+                .header("Accept", "application/json")
+                .timeout(Duration.ofSeconds(10))
+                .GET()
+                .build();
+
+        return client.sendAsync(
+                request,
+                HttpResponse.BodyHandlers.ofString()
+        ).thenApply(response -> {
+
+            if (response.statusCode() != 200) {
+                throw new RuntimeException(
+                        "Gagal mengambil leaderboard. HTTP "
+                                + response.statusCode()
+                                + ": " + response.body()
+                );
+            }
+
+            try {
+
+                List<LeaderboardEntry> entries =
+                        mapper.readValue(
+                                response.body(),
+                                new TypeReference<List<LeaderboardEntry>>() {}
+                        );
+
+                return entries.stream()
+                        .sorted(
+                                Comparator.comparingInt(
+                                        LeaderboardEntry::score
+                                ).reversed()
+                        )
+                        .limit(10)
+                        .toList();
+
+            } catch (Exception e) {
+
+                throw new RuntimeException(
+                        "Gagal membaca data leaderboard",
                         e
                 );
             }

@@ -1,4 +1,3 @@
-
 package com.kelompok13.doodlequest.ui;
 
 import com.kelompok13.doodlequest.common.Constants;
