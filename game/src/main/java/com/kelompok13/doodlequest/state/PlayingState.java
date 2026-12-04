@@ -16,6 +16,9 @@ import com.kelompok13.doodlequest.ui.ParallaxBackground;
 import com.kelompok13.doodlequest.enemy.Enemy;
 import com.kelompok13.doodlequest.enemy.EnemyFactory;
 import com.kelompok13.doodlequest.enemy.EnemyType;
+import com.kelompok13.doodlequest.enemy.Boss;
+import com.kelompok13.doodlequest.enemy.Projectile;
+import com.kelompok13.doodlequest.enemy.ProjectilePool;
 
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.input.KeyCode;
@@ -53,11 +56,13 @@ public final class PlayingState extends GameState {
     private double highestWorldY = 500;
     private double previousLevelHeight = 0;
 
-
     private int scoredSteps = 0;
 
     private boolean transitioning = false;
     private boolean bossZone = false;
+    private Boss boss;
+    private final ProjectilePool projectilePool = new ProjectilePool(10);
+    private double bossShootTimer = 0;
     private double transitionSeconds = 0;
     private int nextLevel = 1;
 
@@ -77,6 +82,13 @@ public final class PlayingState extends GameState {
         camera.reset();
         platforms.clear();
         enemies.clear();
+        boss = null;
+        bossShootTimer = 0;
+
+        for (Projectile projectile : projectilePool.getActiveProjectiles()) {
+            projectilePool.release(projectile);
+        }
+
         nextEnemyY = 100;
         spawnedEnemyCount = 0;
 
@@ -101,12 +113,12 @@ public final class PlayingState extends GameState {
 
         platforms.add(startingPlatform);
 
-
         // Membuat platform awal di atas pijakan pertama.
         List<Platform> initialPlatforms =
                 generator.generate(levelConfig, 480, 12);
 
         platforms.addAll(initialPlatforms);
+
         // Membuat MovingEnemy awal untuk Level 2.
         if (game.getLevel() == 2) {
 
@@ -191,26 +203,104 @@ public final class PlayingState extends GameState {
         for (Platform platform : platforms) {
             platform.update(dt);
         }
+
         for (Enemy enemy : enemies) {
             enemy.update(dt);
         }
 
+        // Memperbarui projectile Boss.
+        projectilePool.update(dt);
+
+        // Boss menyerang ketika sudah muncul di Level 3.
+        if (game.getLevel() == 3 && boss != null && boss.isActive()) {
+
+            boss.update(dt);
+
+            bossShootTimer -= dt;
+
+            if (bossShootTimer <= 0) {
+                shootBossProjectile();
+                bossShootTimer = 1.5;
+            }
+        }
+
+        // Mengembalikan projectile yang keluar dari area gameplay.
+        for (Projectile projectile : projectilePool.getActiveProjectiles()) {
+
+            if (projectile.getX() < -20
+                    || projectile.getX() > Constants.WIDTH + 20
+                    || projectile.getY() < camera.getY() - 100
+                    || projectile.getY() > camera.getY() + Constants.HEIGHT + 100) {
+
+                projectilePool.release(projectile);
+            }
+        }
+
         // Mengecek apakah player mendarat pada platform.
         collision.checkPlatforms(player, platforms);
+
         int livesBeforeEnemy = game.getLives();
         collision.checkEnemies(player, enemies);
+
         if (game.getLives() < livesBeforeEnemy) {
 
             if (game.getLives() <= 0) {
                 manager.change(new GameOverState(manager));
                 return;
             }
+
             respawnPlayer();
             return;
         }
 
+        // Mengecek collision Boss pada Level 3.
+        if (game.getLevel() == 3 && boss != null && boss.isActive()) {
+
+            int livesBeforeBoss = game.getLives();
+
+            // Boss kalah jika Player berhasil stomp kepalanya.
+            boolean bossDefeated = collision.checkBoss(player, boss);
+
+            if (bossDefeated) {
+                manager.change(new VictoryState(manager));
+                return;
+            }
+
+            // Player terkena badan Boss.
+            if (game.getLives() < livesBeforeBoss) {
+
+                if (game.getLives() <= 0) {
+                    manager.change(new GameOverState(manager));
+                    return;
+                }
+
+                respawnPlayer();
+                return;
+            }
+        }
+
+        // Mengecek collision projectile Boss dengan Player.
+        if (game.getLevel() == 3 && boss != null && boss.isActive()) {
+
+            int livesBeforeProjectile = game.getLives();
+
+            collision.checkProjectiles(player, projectilePool);
+
+            if (game.getLives() < livesBeforeProjectile) {
+
+                if (game.getLives() <= 0) {
+                    manager.change(new GameOverState(manager));
+                    return;
+                }
+
+                respawnPlayer();
+                return;
+            }
+        }
+
         // Kamera mengikuti posisi player saat bergerak ke atas.
         camera.follow(player.getY());
+
         if (game.getLevel() == 1) {
 
             int defeatedCount = 0;
@@ -227,16 +317,17 @@ public final class PlayingState extends GameState {
                             camera.getY() + Constants.HEIGHT + 200
             );
 
-            // Mengganti Enemy yang hilang
+            // Mengganti Enemy yang hilang.
             for (int i = 0; i < defeatedCount; i++) {
                 spawnNextEnemy();
             }
 
-            // Memunculkan Enemy baru saat kamera naik
+            // Memunculkan Enemy baru saat kamera naik.
             while (nextEnemyY > camera.getY() - 350) {
                 spawnNextEnemy();
             }
         }
+
         // Membersihkan Enemy Level 2.
         if (game.getLevel() == 2) {
 
@@ -246,6 +337,7 @@ public final class PlayingState extends GameState {
                             camera.getY() + Constants.HEIGHT + 200
             );
         }
+
         // Menyimpan posisi tertinggi yang sudah dicapai player.
         highestWorldY = Math.min(
                 highestWorldY,
@@ -316,9 +408,56 @@ public final class PlayingState extends GameState {
         } else if (game.getLevel() == 3 &&
                 heightThisLevel >= levelConfig.getTargetHeight()) {
 
-            bossZone = true;
+            if (!bossZone) {
+
+                bossZone = true;
+
+                // Boss muncul di tengah layar secara horizontal.
+                double bossX = (Constants.WIDTH - 225) / 2.0;
+
+                // Boss muncul 500 unit di atas posisi Player.
+                double bossY = player.getY() - 500;
+
+                boss = new Boss(bossX, bossY);
+            }
         }
     }
+
+    // Menembakkan projectile dari Boss ke arah Player.
+    private void shootBossProjectile() {
+
+        if (boss == null || !boss.isActive()) {
+            return;
+        }
+
+        double startX = boss.getX() + boss.getWidth() / 2;
+        double startY = boss.getY() + boss.getHeight();
+
+        double targetX = player.getX() + player.getWidth() / 2;
+        double targetY = player.getY() + player.getHeight() / 2;
+
+        double dx = targetX - startX;
+        double dy = targetY - startY;
+
+        double distance = Math.sqrt(dx * dx + dy * dy);
+
+        if (distance == 0) {
+            return;
+        }
+
+        double speed = 220;
+
+        double velocityX = dx / distance * speed;
+        double velocityY = dy / distance * speed;
+
+        projectilePool.obtain(
+                startX,
+                startY,
+                velocityX,
+                velocityY
+        );
+    }
+
     // Membuat Enemy baru di ketinggian berikutnya.
     private void spawnNextEnemy() {
 
@@ -345,6 +484,7 @@ public final class PlayingState extends GameState {
 
         spawnedEnemyCount++;
     }
+
     // Membuat platform tambahan di atas platform terakhir.
     private void extendPlatforms() {
 
@@ -383,7 +523,7 @@ public final class PlayingState extends GameState {
                 }
             }
 
-            // Cukup diperbarui SATU KALI.
+            // Posisi terakhir diperbarui satu kali.
             lastPlatformY -=
                     8 * levelConfig.getVerticalSpacing();
         }
@@ -447,11 +587,6 @@ public final class PlayingState extends GameState {
         // Tombol bantuan untuk menguji nyawa.
         if (k == KeyCode.H) {
             game.loseLife();
-        }
-
-        // Tombol pengujian kemenangan sementara.
-        if (k == KeyCode.B && bossZone) {
-            manager.change(new VictoryState(manager));
         }
     }
 
@@ -527,6 +662,17 @@ public final class PlayingState extends GameState {
                 enemy.draw(gc);
             }
         }
+
+        // Menggambar Boss jika sudah muncul.
+        if (boss != null && boss.isActive()) {
+            boss.draw(gc);
+        }
+
+        // Menggambar projectile Boss yang aktif.
+        for (Projectile projectile : projectilePool.getActiveProjectiles()) {
+            projectile.draw(gc);
+        }
+
         // Player digambar sesuai posisi di dunia permainan.
         player.draw(gc);
 

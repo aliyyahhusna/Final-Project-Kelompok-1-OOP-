@@ -52,15 +52,32 @@ public class Projectile extends GameObject {
             return;
         }
 
-        gc.setFill(Color.RED);
-        gc.fillOval(x, y, width, height);
-    }
+        // Memperbesar tampilan projectile agar mudah terlihat.
+        double visualSize = 26;
 
-    public double getVelocityX() {
-        return velocityX;
-    }
+        double drawX = x + (width - visualSize) / 2;
+        double drawY = y + (height - visualSize) / 2;
 
-    public double getVelocityY() {
-        return velocityY;
+        // Cahaya luar.
+        gc.setFill(Color.rgb(255, 80, 80, 0.35));
+        gc.fillOval(
+                drawX - 6,
+                drawY - 6,
+                visualSize + 12,
+                visualSize + 12
+        );
+
+        // Peluru utama.
+        gc.setFill(Color.ORANGERED);
+        gc.fillOval(drawX, drawY, visualSize, visualSize);
+
+        // Bagian tengah peluru.
+        gc.setFill(Color.YELLOW);
+        gc.fillOval(
+                drawX + 8,
+                drawY + 8,
+                visualSize - 16,
+                visualSize - 16
+        );
     }
 }
