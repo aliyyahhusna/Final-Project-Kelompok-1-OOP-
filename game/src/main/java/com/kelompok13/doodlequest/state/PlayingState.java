@@ -1,5 +1,6 @@
 
 package com.kelompok13.doodlequest.state;
+import javafx.geometry.Rectangle2D;
 
 import com.kelompok13.doodlequest.audio.AudioManager;
 import com.kelompok13.doodlequest.common.Constants;
@@ -10,6 +11,7 @@ import com.kelompok13.doodlequest.enemy.Boss;
 import com.kelompok13.doodlequest.enemy.Enemy;
 import com.kelompok13.doodlequest.enemy.EnemyFactory;
 import com.kelompok13.doodlequest.enemy.EnemyType;
+import com.kelompok13.doodlequest.enemy.StationaryEnemy;
 import com.kelompok13.doodlequest.enemy.Projectile;
 import com.kelompok13.doodlequest.enemy.ProjectilePool;
 
@@ -80,6 +82,12 @@ public final class PlayingState extends GameState {
     private int spawnedEnemyCount;
 
 
+    // DQ_ENEMY_BOSS_INNOVATION_V1
+    private static final class StompPopup {
+        double x, y, life = 0.70;
+        StompPopup(double x, double y) { this.x = x; this.y = y; }
+    }
+    private final List<StompPopup> stompPopups = new ArrayList<>();
     // BOSS SYSTEM
     private Boss boss;
 
@@ -89,6 +97,7 @@ public final class PlayingState extends GameState {
     private double bossShootTimer = 0;
 
     private boolean bossZone = false;
+    private double bossJumpscareTimer = 0;
 
 
     // LEVEL DATA
@@ -141,12 +150,14 @@ public final class PlayingState extends GameState {
         platforms.clear();
 
         enemies.clear();
+        stompPopups.clear();
 
         boss = null;
 
         bossZone = false;
 
         bossShootTimer = 0;
+        bossJumpscareTimer = 0;
 
         // Mengembalikan semua projectile ke pool.
         for (Projectile projectile :
@@ -188,54 +199,21 @@ public final class PlayingState extends GameState {
         platforms.addAll(initialPlatforms);
 
 
-        // ENEMY LEVEL 1
+        // LEVEL 1: merah diam, oranye bergerak
         if (game.getLevel() == 1) {
+            enemies.add(EnemyFactory.createEnemy(
+                    EnemyType.STATIONARY, 320, 420
+            ));
 
-            enemies.add(
-                    EnemyFactory.createEnemy(
-                            EnemyType.STATIONARY,
-                            280,
-                            420
-                    )
-            );
-
-            enemies.add(
-                    EnemyFactory.createEnemy(
-                            EnemyType.MOVING,
-                            850,
-                            390
-                    )
-            );
+            enemies.add(EnemyFactory.createEnemy(
+                    EnemyType.MOVING, 850, 390
+            ));
         }
 
-
-        // ENEMY LEVEL 2
-        if (game.getLevel() == 2) {
-
-            for (int i = 2;
-                 i < initialPlatforms.size();
-                 i += 3) {
-
-                Platform platform =
-                        initialPlatforms.get(i);
-
-                double enemyX =
-                        platform.getX()
-                                + (platform.getWidth() - 64) / 2;
-
-                double enemyY =
-                        platform.getY() - 64 - 10;
-
-                enemies.add(
-                        EnemyFactory.createEnemy(
-                                EnemyType.MOVING,
-                                enemyX,
-                                enemyY
-                        )
-                );
-            }
+        // LEVEL 2 DAN 3: dua tipe enemy bergerak
+        if (game.getLevel() == 2 || game.getLevel() == 3) {
+            spawnPlatformEnemies(initialPlatforms);
         }
-
 
         // LAST PLATFORM POSITION
         lastPlatformY =
@@ -319,6 +297,21 @@ public final class PlayingState extends GameState {
         }
 
 
+        if (bossJumpscareTimer > 0) {
+            bossJumpscareTimer = Math.max(
+                    0,
+                    bossJumpscareTimer - dt
+            );
+        }
+
+
+        // Perbarui efek stomp untuk 0.7 detik.
+        for (StompPopup pop : stompPopups) {
+            pop.life -= dt;
+            pop.y -= 40 * dt;
+        }
+        stompPopups.removeIf(pop -> pop.life <= 0);
+
         // PLAYER UPDATE
         player.update(dt);
 
@@ -348,7 +341,22 @@ public final class PlayingState extends GameState {
 
             boss.update(dt);
 
+            // BOSS_PATROL_CHASE_V1
+            // Beralih mengejar setelah kodok melewati kepala Boss.
+            boolean playerPassedBoss =
+                    player.getBottom() <
+                    boss.getHeadBounds().getMinY();
+
+            boss.updateMovement(
+                    dt,
+                    player.getX(),
+                    player.getY(),
+                    playerPassedBoss
+            );
+
             bossShootTimer -= dt;
+            // Kilatan sebagai telegraph sebelum serangan.
+            boss.setAttackWarning(bossShootTimer > 0 && bossShootTimer <= 0.55);
 
             if (bossShootTimer <= 0) {
 
@@ -396,6 +404,19 @@ public final class PlayingState extends GameState {
                 player,
                 enemies
         );
+
+        // Tambahkan +50 ketika enemy aktif berubah jadi defeated.
+        // Tidak mengubah skor: CollisionSystem Zefran yang menghitungnya.
+        for (Enemy enemy : enemies) {
+            if (!enemy.isActive()) {
+                // Pop-up dibuat hanya pada frame enemy kalah; enemy akan
+                // dibersihkan oleh cleanup di bawah pada frame yang sama.
+                stompPopups.add(new StompPopup(
+                        enemy.getX() + enemy.getWidth() / 2,
+                        enemy.getY() - 8
+                ));
+            }
+        }
 
         // Stomp tidak menyebabkan kehilangan nyawa,
         // sehingga Player tetap melanjutkan gameplay.
@@ -522,17 +543,14 @@ public final class PlayingState extends GameState {
         }
 
 
-        // ENEMY CLEANUP LEVEL 2
-        if (game.getLevel() == 2) {
-
+        // ENEMY CLEANUP LEVEL 2 DAN 3
+        if (game.getLevel() == 2 || game.getLevel() == 3) {
             enemies.removeIf(enemy ->
                     !enemy.isActive()
-                            || enemy.getY()
-                            > camera.getY()
-                            + Constants.HEIGHT + 200
+                    || enemy.getY() >
+                    camera.getY() + Constants.HEIGHT + 200
             );
         }
-
 
         // HEIGHT CALCULATION
         highestWorldY = Math.min(
@@ -607,6 +625,28 @@ public final class PlayingState extends GameState {
         }
 
 
+        // BOSS_MIDLEVEL_JUMPSCARE
+        // Muncul sekali setelah mencapai 50% Level 3.
+        if (game.getLevel() == 3
+                && !bossZone
+                && heightThisLevel >= levelConfig.getTargetHeight() * 0.50) {
+
+            bossZone = true;
+
+            // Boss muncul mendadak di atas Player,
+            // bukan menimpa posisi Player.
+            double bossX =
+                    (Constants.WIDTH - Constants.BOSS_WIDTH) / 2.0;
+
+            double bossY = player.getY() - 270;
+
+            boss = new Boss(bossX, bossY);
+
+            bossShootTimer = 1.5;
+            bossJumpscareTimer = 1.4;
+        }
+
+
         // LEVEL PROGRESSION
         if (game.getLevel() == 1
                 && heightThisLevel
@@ -620,31 +660,8 @@ public final class PlayingState extends GameState {
 
             startTransition(3);
 
-        } else if (game.getLevel() == 3
-                && heightThisLevel
-                >= levelConfig.getTargetHeight()) {
-
-            // Boss hanya muncul satu kali.
-            if (!bossZone) {
-
-                bossZone = true;
-
-                double bossX =
-                        (Constants.WIDTH - 225) / 2.0;
-
-                double bossY =
-                        player.getY() - 500;
-
-                boss = new Boss(
-                        bossX,
-                        bossY
-                );
-
-                bossShootTimer = 1.5;
-            }
         }
     }
-
 
     // BOSS PROJECTILE ATTACK
     private void shootBossProjectile() {
@@ -697,37 +714,79 @@ public final class PlayingState extends GameState {
 
     // SPAWN ENEMY LEVEL 1
     private void spawnNextEnemy() {
-
         if (game.getLevel() != 1) {
-
             return;
         }
 
-        // Stationary dan Moving muncul bergantian.
-        EnemyType type =
-                spawnedEnemyCount % 2 == 0
-                        ? EnemyType.STATIONARY
-                        : EnemyType.MOVING;
+        EnemyType type = spawnedEnemyCount % 2 == 0
+                ? EnemyType.STATIONARY
+                : EnemyType.MOVING;
 
-        double x =
-                spawnedEnemyCount % 2 == 0
-                        ? 280
-                        : 850;
+        // Posisi bervariasi, bukan selalu di kiri.
+        double[] positions = {
+                230, 850, 690, 380, 1020, 520, 900, 300
+        };
+
+        double x = positions[
+                spawnedEnemyCount % positions.length
+        ];
 
         enemies.add(
-                EnemyFactory.createEnemy(
-                        type,
-                        x,
-                        nextEnemyY
-                )
+                EnemyFactory.createEnemy(type, x, nextEnemyY)
         );
 
-        // Jarak vertikal antar Enemy.
         nextEnemyY -= 320;
-
         spawnedEnemyCount++;
     }
 
+
+    // ENEMY_FREE_ROAM_V1
+    // Enemy menggunakan ketinggian platform sebagai acuan
+    // pembagian area, bukan sebagai jalur geraknya.
+    private void spawnPlatformEnemies(
+            List<Platform> generatedPlatforms
+    ) {
+
+        int spacing = game.getLevel() == 3 ? 3 : 2;
+
+        for (int i = 2; i < generatedPlatforms.size(); i += spacing) {
+
+            Platform reference = generatedPlatforms.get(i);
+
+            // Lokasi horizontal menyebar di seluruh arena.
+            double enemyX = 180
+                    + (spawnedEnemyCount * 257) % 850;
+
+            // Enemy muncul di udara, bukan di atas platform.
+            double enemyY = reference.getY()
+                    - 100
+                    - (spawnedEnemyCount % 3) * 35;
+
+            boolean spawnRed = spawnedEnemyCount % 2 == 0;
+
+            if (spawnRed) {
+                // Merah terbang di Level 2 dan 3.
+                enemies.add(
+                        new StationaryEnemy(
+                                enemyX,
+                                enemyY,
+                                true
+                        )
+                );
+            } else {
+                // Oranye terbang bebas.
+                enemies.add(
+                        EnemyFactory.createEnemy(
+                                EnemyType.MOVING,
+                                enemyX,
+                                enemyY
+                        )
+                );
+            }
+
+            spawnedEnemyCount++;
+        }
+    }
 
     // EXTEND PLATFORMS
     private void extendPlatforms() {
@@ -747,33 +806,10 @@ public final class PlayingState extends GameState {
             platforms.addAll(newPlatforms);
 
 
-            // MOVING ENEMY LEVEL 2
-            if (game.getLevel() == 2) {
-
-                for (int i = 2;
-                     i < newPlatforms.size();
-                     i += 3) {
-
-                    Platform platform =
-                            newPlatforms.get(i);
-
-                    double enemyX =
-                            platform.getX()
-                                    + (platform.getWidth() - 64) / 2;
-
-                    double enemyY =
-                            platform.getY() - 64 - 10;
-
-                    enemies.add(
-                            EnemyFactory.createEnemy(
-                                    EnemyType.MOVING,
-                                    enemyX,
-                                    enemyY
-                            )
-                    );
-                }
+            // Spawn Enemy pada platform baru.
+            if (game.getLevel() == 2 || game.getLevel() == 3) {
+                spawnPlatformEnemies(newPlatforms);
             }
-
 
             lastPlatformY -=
                     8 * levelConfig.getVerticalSpacing();
@@ -782,31 +818,74 @@ public final class PlayingState extends GameState {
 
 
     // RESPAWN PLAYER
+    // DQ_SAFE_RESPAWN_V2
+    // Respawn di pijakan nyata yang ada; bukan memaksa x=580 tiap terkena hit.
     private void respawnPlayer() {
+        double cameraTop = camera.getY();
+        double preferredY = cameraTop + Constants.HEIGHT * 0.55;
+        double oldCenterX = player.getCenterX();
 
-        double safeY =
-                camera.getY()
-                        + Constants.HEIGHT - 100;
+        Platform best = null;
+        double bestScore = Double.MAX_VALUE;
 
-        // Menggunakan PlatformFactory terbaru dari main.
-        platforms.add(
-                PlatformFactory.create(
-                        PlatformType.NORMAL,
-                        580,
-                        safeY,
-                        levelConfig.getLevelNumber()
-                )
-        );
+        for (Platform platform : platforms) {
+            if (!platform.isActive()) continue;
 
-        player.spawnAt(
-                580,
-                safeY
-        );
+            // NormalPlatform lebih aman untuk respawn daripada moving/breakable.
+            if (!(platform instanceof com.kelompok13.doodlequest.platform.NormalPlatform)) {
+                continue;
+            }
 
-        player.makeInvulnerable(
-                Player.INVULNERABLE_SECONDS
-        );
+            double py = platform.getY();
+            if (py < cameraTop + 145 || py > cameraTop + Constants.HEIGHT - 110) {
+                continue;
+            }
 
+            double px = platform.getX() + platform.getWidth() / 2;
+            boolean nearEnemy = false;
+            for (Enemy enemy : enemies) {
+                if (enemy.isActive()
+                        && Math.abs(enemy.getX() + enemy.getWidth() / 2 - px) < 95
+                        && Math.abs(enemy.getY() - py) < 105) {
+                    nearEnemy = true;
+                    break;
+                }
+            }
+            if (nearEnemy) continue;
+
+            double score = Math.abs(py - preferredY)
+                    + 0.30 * Math.abs(px - oldCenterX);
+            if (score < bestScore) {
+                bestScore = score;
+                best = platform;
+            }
+        }
+
+        double spawnX;
+        double surfaceY;
+        if (best != null) {
+            spawnX = best.getX() + (best.getWidth() - player.getWidth()) / 2.0;
+            surfaceY = best.getY();
+        } else {
+            // Cadangan jika semua platform di layar tak aman/tak tersedia.
+            // Pijakan dibuat dekat posisi terakhir kodok, bukan dipaksa di tengah.
+            spawnX = Math.max(20,
+                    Math.min(Constants.WIDTH - player.getWidth() - 20,
+                            oldCenterX - player.getWidth() / 2.0));
+            surfaceY = cameraTop + Constants.HEIGHT * 0.55;
+            double platformX = Math.max(0,
+                    Math.min(Constants.WIDTH - Constants.PLATFORM_WIDTH,
+                            spawnX - (Constants.PLATFORM_WIDTH - player.getWidth()) / 2.0));
+            platforms.add(PlatformFactory.create(
+                    PlatformType.NORMAL,
+                    platformX,
+                    surfaceY,
+                    levelConfig.getLevelNumber()
+            ));
+        }
+
+        player.spawnAt(spawnX, surfaceY);
+        player.makeInvulnerable(2.5);
         player.bounce();
     }
 
@@ -1015,14 +1094,86 @@ public final class PlayingState extends GameState {
         }
 
 
+        // EFEK STOMP +50 (world coordinates)
+        gc.setTextAlign(javafx.scene.text.TextAlignment.CENTER);
+        gc.setFont(javafx.scene.text.Font.font("Arial", 24));
+        for (StompPopup pop : stompPopups) {
+            gc.setFill(Color.rgb(255, 239, 102, Math.max(0, pop.life / 0.70)));
+            gc.fillText("+50", pop.x, pop.y);
+        }
+        gc.setTextAlign(javafx.scene.text.TextAlignment.LEFT);
+
         // DRAW PLAYER
         player.draw(gc);
+
+
 
         gc.restore();
 
 
         // HUD
         hud.draw(gc);
+
+        // Status Boss: memperjelas phase saat bertarung.
+        if (game.getLevel() == 3 && boss != null && boss.isActive()) {
+            boolean chase = boss.isChasing();
+            double pressure = boss.getPressure();
+            gc.save();
+            gc.setFill(Color.rgb(37, 20, 60, 0.78));
+            gc.fillRoundRect(434, 99, 412, 42, 16, 16);
+            gc.setFill(pressure > 0.70
+                    ? Color.web("#ff8a89") : Color.web("#f5d7ff"));
+            gc.setFont(javafx.scene.text.Font.font("Arial", 18));
+            gc.setTextAlign(javafx.scene.text.TextAlignment.CENTER);
+            gc.fillText(chase
+                    ? (pressure > 0.7 ? "SKY GUARDIAN - DANGER!" : "SKY GUARDIAN - CHASING")
+                    : "SKY GUARDIAN - PATROL", 640, 126);
+            gc.restore();
+        }
+
+        // Efek jumpscare ketika Boss pertama muncul.
+        if (bossJumpscareTimer > 0) {
+            double progress = bossJumpscareTimer / 1.4;
+
+            gc.save();
+
+            gc.setFill(Color.rgb(
+                    89, 25, 145,
+                    Math.min(0.45, progress * 0.45)
+            ));
+
+            gc.fillRect(
+                    0, 0,
+                    Constants.WIDTH,
+                    Constants.HEIGHT
+            );
+
+            gc.setTextAlign(javafx.scene.text.TextAlignment.CENTER);
+
+            gc.setFill(Color.web("#fff1b8"));
+            gc.setStroke(Color.web("#2c103d"));
+            gc.setLineWidth(5);
+
+            gc.setFont(javafx.scene.text.Font.font(
+                    "Arial",
+                    javafx.scene.text.FontWeight.EXTRA_BOLD,
+                    64
+            ));
+
+            gc.strokeText("SKY GUARDIAN!", 640, 275);
+            gc.fillText("SKY GUARDIAN!", 640, 275);
+
+            gc.setFont(javafx.scene.text.Font.font(
+                    "Arial", 27
+            ));
+
+            gc.fillText(
+                    "THE BOSS HAS AWAKENED",
+                    640, 320
+            );
+
+            gc.restore();
+        }
 
 
         // LEVEL TRANSITION SCREEN
