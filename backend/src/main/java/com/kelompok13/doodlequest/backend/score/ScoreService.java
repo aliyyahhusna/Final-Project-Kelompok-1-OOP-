@@ -1,10 +1,10 @@
-
 package com.kelompok13.doodlequest.backend.score;
 
 import com.kelompok13.doodlequest.backend.user.AuthService;
 import com.kelompok13.doodlequest.backend.user.User;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.data.domain.PageRequest;
 
 import java.util.List;
 
@@ -70,7 +70,7 @@ public class ScoreService {
     @Transactional(readOnly = true)
     public List<ScoreResponse> getLeaderboard() {
 
-        return scores.findTop10ByOrderByScoreDesc()
+        return scores.findLeaderboard(PageRequest.of(0, 10))
                 .stream()
                 .map(this::toResponse)
                 .toList();
