@@ -1,4 +1,3 @@
-
 package com.kelompok13.doodlequest.state;
 import javafx.geometry.Rectangle2D;
 
@@ -56,6 +55,8 @@ public final class PlayingState extends GameState {
     private final ParallaxBackground level2Background =
             new ParallaxBackground("level2");
 
+    private final ParallaxBackground level3Background =
+            new ParallaxBackground("level3");
 
     // PLATFORM SYSTEM
     private final LevelGenerator generator =
@@ -247,9 +248,13 @@ public final class PlayingState extends GameState {
 
             AudioManager.playLevel1Music();
 
-        } else {
+        } else if (game.getLevel() == 2) {
 
-            AudioManager.stopLevel1Music();
+            AudioManager.playLevel2Music();
+
+        } else if (game.getLevel() == 3) {
+
+            AudioManager.playLevel3Music();
         }
 
         game.addObserver(hud);
@@ -291,6 +296,16 @@ public final class PlayingState extends GameState {
                 game.setLevel(nextLevel);
 
                 setupLevel();
+
+                // PLAY MUSIC BASED ON LEVEL
+                if (game.getLevel() == 2) {
+
+                    AudioManager.playLevel2Music();
+
+                } else if (game.getLevel() == 3) {
+
+                    AudioManager.playLevel3Music();
+                }
             }
 
             return;
@@ -461,9 +476,14 @@ public final class PlayingState extends GameState {
             if (bossDefeated && !boss.isActive()) {
 
                 AudioManager.stopLevel1Music();
+                AudioManager.stopLevel3Music();
 
                 manager.change(
-                        new VictoryState(manager)
+                        new VictoryState(
+                                manager,
+                                camera.getY(),
+                                heightThisLevel
+                        )
                 );
 
                 return;
@@ -903,6 +923,7 @@ public final class PlayingState extends GameState {
     private void changeToGameOver() {
 
         AudioManager.stopLevel1Music();
+        AudioManager.stopLevel3Music();
 
         manager.change(
                 new GameOverState(manager)
@@ -968,15 +989,6 @@ public final class PlayingState extends GameState {
 
             player.setMovingRight(true);
         }
-
-        // Tombol pengujian nyawa yang ada di main.
-        if (k == KeyCode.H) {
-
-            game.loseLife();
-        }
-
-        // Tombol debug Victory B tidak digunakan.
-        // Victory diperoleh melalui stomp kepala Boss.
     }
 
 
@@ -1043,15 +1055,10 @@ public final class PlayingState extends GameState {
 
         } else if (level == 3) {
 
-            gc.setFill(
-                    Color.web("#9fb0dd")
-            );
-
-            gc.fillRect(
-                    0,
-                    0,
-                    Constants.WIDTH,
-                    Constants.HEIGHT
+            level3Background.draw(
+                    gc,
+                    camera.getY(),
+                    heightThisLevel
             );
         }
 

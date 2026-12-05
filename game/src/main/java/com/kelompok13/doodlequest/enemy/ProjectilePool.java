@@ -1,5 +1,6 @@
-
 package com.kelompok13.doodlequest.enemy;
+
+import com.kelompok13.doodlequest.audio.AudioManager;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -30,6 +31,8 @@ public class ProjectilePool {
             double velocityX,
             double velocityY) {
 
+        Projectile obtained = null;
+
         for (Projectile projectile : projectiles) {
 
             if (!projectile.isActive()) {
@@ -37,20 +40,28 @@ public class ProjectilePool {
                         x, y, velocityX, velocityY
                 );
 
-                return projectile;
+                obtained = projectile;
+                break;
             }
         }
 
-        // Jika semua peluru sedang aktif,
-        // tambahkan objek baru ke pool.
-        Projectile projectile = new Projectile();
-        projectile.activate(
-                x, y, velocityX, velocityY
-        );
+        // Jika semua projectile sedang aktif,
+        // buat projectile baru.
+        if (obtained == null) {
 
-        projectiles.add(projectile);
+            obtained = new Projectile();
 
-        return projectile;
+            obtained.activate(
+                    x, y, velocityX, velocityY
+            );
+
+            projectiles.add(obtained);
+        }
+
+        // SOUND SAAT BOSS MENEMBAKKAN PROJECTILE
+        AudioManager.playBossShoot();
+
+        return obtained;
     }
 
     public void release(Projectile projectile) {

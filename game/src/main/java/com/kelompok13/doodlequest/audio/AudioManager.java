@@ -11,6 +11,8 @@ public final class AudioManager {
     // MUSIC
     private static MediaPlayer menuPlayer;
     private static MediaPlayer level1Player;
+    private static MediaPlayer level2Player;
+    private static MediaPlayer level3Player;
 
     // SOUND EFFECTS
     private static AudioClip gameOverSound;
@@ -18,6 +20,7 @@ public final class AudioManager {
     private static AudioClip jumpSound;
     private static AudioClip levelTransitionSound;
     private static AudioClip fallSound;
+    private static AudioClip bossShootSound;
 
     // BUTTON SOUNDS
     private static AudioClip startGameSound;
@@ -32,12 +35,17 @@ public final class AudioManager {
 
         URL menuURL = getResource("/audio/music/menu.wav");
         URL level1URL = getResource("/audio/music/level1.mp3");
+        URL level2URL = getResource("/audio/music/level2.mp3");
+        URL level3URL = getResource("/audio/music/level3.mp3");
 
         URL gameOverURL = getResource("/audio/sfx/gameover.mp3");
         URL victoryURL = getResource("/audio/sfx/victory.mp3");
         URL jumpURL = getResource("/audio/sfx/jump.mp3");
         URL transitionURL = getResource("/audio/sfx/level-transition.mp3");
         URL fallURL = getResource("/audio/sfx/fall.mp3");
+        URL bossShootURL = getResource(
+                "/audio/sfx/boss-shoot.mp3"
+        );
 
         URL startGameURL = getResource("/audio/sfx/start-game.mp3");
         URL buttonClickURL = getResource("/audio/sfx/button-click.mp3");
@@ -46,6 +54,8 @@ public final class AudioManager {
         // CHECK ALL RESOURCES
         if (menuURL == null ||
                 level1URL == null ||
+                level2URL == null ||
+                level3URL == null ||
                 gameOverURL == null ||
                 victoryURL == null ||
                 jumpURL == null ||
@@ -76,6 +86,22 @@ public final class AudioManager {
         level1Player.setCycleCount(MediaPlayer.INDEFINITE);
         level1Player.setVolume(0.30);
 
+        // LEVEL 2 MUSIC
+        level2Player = new MediaPlayer(
+                new Media(level2URL.toExternalForm())
+        );
+
+        level2Player.setCycleCount(MediaPlayer.INDEFINITE);
+        level2Player.setVolume(0.30);
+
+        // LEVEL 3 MUSIC
+        level3Player = new MediaPlayer(
+                new Media(level3URL.toExternalForm())
+        );
+
+        level3Player.setCycleCount(MediaPlayer.INDEFINITE);
+        level3Player.setVolume(0.30);
+
         // GAME OVER SOUND
         gameOverSound = new AudioClip(
                 gameOverURL.toExternalForm()
@@ -95,7 +121,7 @@ public final class AudioManager {
                 jumpURL.toExternalForm()
         );
 
-        jumpSound.setVolume(0.65);
+        jumpSound.setVolume(0.40);
 
         // LEVEL TRANSITION SOUND
         levelTransitionSound = new AudioClip(
@@ -110,6 +136,19 @@ public final class AudioManager {
         );
 
         fallSound.setVolume(0.75);
+
+        // BOSS PROJECTILE
+        if (bossShootURL == null) {
+            throw new IllegalStateException(
+                    "Boss shoot sound not found!"
+            );
+        }
+
+        bossShootSound = new AudioClip(
+                bossShootURL.toExternalForm()
+        );
+
+        bossShootSound.setVolume(0.65);
 
         // START GAME SOUND
         startGameSound = new AudioClip(
@@ -161,6 +200,8 @@ public final class AudioManager {
     public static void playLevel1Music() {
 
         stopMenuMusic();
+        stopLevel2Music();
+        stopLevel3Music();
 
         if (level1Player != null &&
                 level1Player.getStatus() != MediaPlayer.Status.PLAYING) {
@@ -173,6 +214,48 @@ public final class AudioManager {
 
         if (level1Player != null) {
             level1Player.stop();
+        }
+    }
+
+    // LEVEL 2 MUSIC
+    public static void playLevel2Music() {
+
+        stopMenuMusic();
+        stopLevel1Music();
+        stopLevel3Music();
+
+        if (level2Player != null &&
+                level2Player.getStatus() != MediaPlayer.Status.PLAYING) {
+
+            level2Player.play();
+        }
+    }
+
+    public static void stopLevel2Music() {
+
+        if (level2Player != null) {
+            level2Player.stop();
+        }
+    }
+
+    // LEVEL 3 MUSIC
+    public static void playLevel3Music() {
+
+        stopMenuMusic();
+        stopLevel1Music();
+        stopLevel2Music();
+
+        if (level3Player != null &&
+                level3Player.getStatus() != MediaPlayer.Status.PLAYING) {
+
+            level3Player.play();
+        }
+    }
+
+    public static void stopLevel3Music() {
+
+        if (level3Player != null) {
+            level3Player.stop();
         }
     }
 
@@ -220,6 +303,13 @@ public final class AudioManager {
         }
     }
 
+    // BOSS PROJECTILE SOUND
+    public static void playBossShoot() {
+        if (bossShootSound != null) {
+            bossShootSound.play();
+        }
+    }
+
     // START GAME SOUND
     public static void playStartGame() {
 
@@ -260,6 +350,18 @@ public final class AudioManager {
             level1Player = null;
         }
 
+        if (level2Player != null) {
+            level2Player.stop();
+            level2Player.dispose();
+            level2Player = null;
+        }
+
+        if (level3Player != null) {
+            level3Player.stop();
+            level3Player.dispose();
+            level3Player = null;
+        }
+
         if (gameOverSound != null) {
             gameOverSound.stop();
             gameOverSound = null;
@@ -283,6 +385,11 @@ public final class AudioManager {
         if (fallSound != null) {
             fallSound.stop();
             fallSound = null;
+        }
+
+        if (bossShootSound != null) {
+            bossShootSound.stop();
+            bossShootSound = null;
         }
 
         if (startGameSound != null) {

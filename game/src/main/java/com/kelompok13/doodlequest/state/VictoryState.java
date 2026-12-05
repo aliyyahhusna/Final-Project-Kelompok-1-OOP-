@@ -3,6 +3,7 @@ package com.kelompok13.doodlequest.state;
 import com.kelompok13.doodlequest.core.GameManager;
 import com.kelompok13.doodlequest.audio.AudioManager;
 import com.kelompok13.doodlequest.ui.VictoryScreen;
+import com.kelompok13.doodlequest.ui.ParallaxBackground;
 
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.input.KeyCode;
@@ -10,6 +11,14 @@ import javafx.scene.input.KeyCode;
 public final class VictoryState extends GameState {
 
     private final VictoryScreen view = new VictoryScreen();
+
+    // Background Level 3
+    private final ParallaxBackground background =
+            new ParallaxBackground("level3");
+
+    // Posisi kamera dan ketinggian saat Boss dikalahkan
+    private final double cameraY;
+    private final double heightThisLevel;
 
     private final int finalScore;
 
@@ -19,14 +28,26 @@ public final class VictoryState extends GameState {
     // 1 = PLAY AGAIN
     private int selectedButton = 1;
 
-    public VictoryState(StateManager manager) {
+    public VictoryState(
+            StateManager manager,
+            double cameraY,
+            double heightThisLevel
+    ) {
         super(manager);
+
+        this.cameraY = cameraY;
+        this.heightThisLevel = heightThisLevel;
 
         finalScore = GameManager.getInstance().getScore();
     }
 
     @Override
     public void onEnter() {
+        AudioManager.stopMenuMusic();
+        AudioManager.stopLevel1Music();
+        AudioManager.stopLevel2Music();
+        AudioManager.stopLevel3Music();
+
         AudioManager.playVictory();
     }
 
@@ -38,24 +59,36 @@ public final class VictoryState extends GameState {
     @Override
     public void draw(GraphicsContext gc) {
 
+        gc.save();
+
+        // DRAW LEVEL 3 BACKGROUND
+        background.draw(
+                gc,
+                cameraY,
+                heightThisLevel
+        );
+
+        // DRAW VICTORY SCREEN
         view.draw(
                 gc,
                 finalScore,
                 selectedButton,
                 animationTime
         );
+
+        gc.restore();
     }
 
     @Override
     public void onKeyPressed(KeyCode key) {
 
-        // NAVIGATION
         if (key == KeyCode.LEFT || key == KeyCode.A) {
 
             if (selectedButton != 0) {
                 selectedButton = 0;
                 AudioManager.playButtonHover();
             }
+
             return;
         }
 
@@ -65,25 +98,28 @@ public final class VictoryState extends GameState {
                 selectedButton = 1;
                 AudioManager.playButtonHover();
             }
+
             return;
         }
 
-        // CONFIRM
         if (key == KeyCode.ENTER) {
 
             AudioManager.playButtonClick();
             executeSelection();
+
             return;
         }
 
-        // SHORTCUTS
         if (key == KeyCode.R) {
+
             AudioManager.playButtonClick();
             restartGame();
+
             return;
         }
 
         if (key == KeyCode.M || key == KeyCode.ESCAPE) {
+
             AudioManager.playButtonClick();
             goToMenu();
         }

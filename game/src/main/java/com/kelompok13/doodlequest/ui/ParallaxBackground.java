@@ -1,4 +1,3 @@
-
 package com.kelompok13.doodlequest.ui;
 
 import com.kelompok13.doodlequest.common.Constants;
@@ -6,11 +5,13 @@ import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.image.Image;
 
 import java.util.Objects;
+import javafx.scene.paint.Color;
 
 public class ParallaxBackground {
 
     private final Image[] layers;
     private final boolean level2Mode;
+    private final boolean level3Mode;
 
     private static final double[] LEVEL1_SPEEDS = {
             0.02,
@@ -58,6 +59,7 @@ public class ParallaxBackground {
     public ParallaxBackground(String levelFolder) {
 
         level2Mode = levelFolder.equals("level2");
+        level3Mode = levelFolder.equals("level3");
 
         String folder =
                 "/images/backgrounds/" + levelFolder + "/";
@@ -92,6 +94,18 @@ public class ParallaxBackground {
                     "07_forest_mid.png",
                     "08_forest_low.png",
                     "09_forest_front.png"
+            };
+
+        }
+
+        else if (level3Mode) {
+
+            files = new String[]{
+                    "boss_cloud_far.png",
+                    "boss_moon.png",
+                    "boss_cloud_scattered.png",
+                    "boss_cloud_mid.png",
+                    "boss_cloud_foreground.png"
             };
 
         }
@@ -420,5 +434,147 @@ public class ParallaxBackground {
 
             drawLevel1(gc, cameraY);
         }
+    }
+
+    // DRAW BACKGROUND LEVEL 3
+    public void draw(
+            GraphicsContext gc,
+            double cameraY,
+            double height
+    ) {
+
+        if (level3Mode) {
+
+            drawLevel3(gc, cameraY, height);
+
+        } else {
+
+            draw(gc, cameraY);
+        }
+    }
+
+    private void drawLevel3(
+            GraphicsContext gc,
+            double cameraY,
+            double height
+    ) {
+
+        double progress = Math.max(
+                0,
+                Math.min(1, height / Constants.LEVEL_3_BOSS_HEIGHT)
+        );
+
+        // TRANSISI WARNA LANGIT
+        Color skyDay = Color.web("#91CBE8");
+        Color skyDusk = Color.web("#526B91");
+        Color skyNight = Color.web("#17243D");
+
+        Color sky;
+
+        if (progress < 0.50) {
+
+            double t = progress / 0.50;
+            sky = skyDay.interpolate(skyDusk, t);
+
+        } else {
+
+            double t = (progress - 0.50) / 0.50;
+            sky = skyDusk.interpolate(skyNight, t);
+        }
+
+        gc.setFill(sky);
+
+        gc.fillRect(
+                0,
+                0,
+                Constants.WIDTH,
+                Constants.HEIGHT
+        );
+
+        // PROGRES KAMERA
+        double cameraProgress = Math.max(0, -cameraY);
+
+        // BINTANG
+        double starOpacity = Math.max(
+                0,
+                Math.min(1, (progress - 0.35) / 0.40)
+        );
+
+        double[][] stars = {
+                {100, 120}, {280, 230}, {450, 80},
+                {700, 180}, {950, 100}, {1150, 260},
+                {180, 480}, {380, 600}, {600, 400},
+                {850, 550}, {1080, 450}, {1200, 650},
+                {520, 300}, {760, 620}, {1000, 350}
+        };
+
+        gc.setFill(Color.rgb(
+                255, 245, 210, starOpacity
+        ));
+
+        for (int i = 0; i < stars.length; i++) {
+
+            double size = 2 + (i % 3);
+
+            gc.fillOval(
+                    stars[i][0],
+                    stars[i][1],
+                    size,
+                    size
+            );
+        }
+
+        // PARALLAX LAYERS
+
+        // 1. FAR CLOUDS
+        drawLevel3Layer(gc, 0, cameraProgress, 0.42, 160);
+
+        // 2. MOON
+        drawLevel3Layer(gc, 1, cameraProgress, 0.62, 0);
+
+        // 3. SCATTERED CLOUDS
+        drawLevel3Layer(gc, 2, cameraProgress, 0.50, 140);
+
+        // 4. MID CLOUDS
+        drawLevel3Layer(gc, 3, cameraProgress, 0.58, 110);
+
+        // 5. FOREGROUND CLOUDS
+        drawLevel3Layer(gc, 4, cameraProgress, 0.68, 70);
+    }
+
+
+    private void drawLevel3Layer(
+            GraphicsContext gc,
+            int index,
+            double cameraProgress,
+            double speed,
+            double initialOffset
+    ) {
+
+        Image image = layers[index];
+
+        double scale =
+                Constants.WIDTH / image.getWidth();
+
+        double imageWidth =
+                image.getWidth() * scale;
+
+        double imageHeight =
+                image.getHeight() * scale;
+
+        double baseY =
+                Constants.HEIGHT - imageHeight;
+
+        double y =
+                baseY + initialOffset
+                        + cameraProgress * speed;
+
+        gc.drawImage(
+                image,
+                0,
+                y,
+                imageWidth,
+                imageHeight
+        );
     }
 }

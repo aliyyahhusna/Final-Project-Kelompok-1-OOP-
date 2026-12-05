@@ -43,11 +43,12 @@ public final class GameOverState extends GameState {
     public void onEnter() {
 
         AudioManager.stopMenuMusic();
+        AudioManager.stopLevel1Music();
+        AudioManager.stopLevel2Music();
+        AudioManager.stopLevel3Music();
 
-        // GAME OVER SOUND
         AudioManager.playGameOver();
 
-        // SAVE SCORE TO BACKEND
         saveScore();
     }
 
