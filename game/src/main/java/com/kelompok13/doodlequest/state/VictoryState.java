@@ -4,6 +4,8 @@ import com.kelompok13.doodlequest.core.GameManager;
 import com.kelompok13.doodlequest.audio.AudioManager;
 import com.kelompok13.doodlequest.ui.VictoryScreen;
 import com.kelompok13.doodlequest.ui.ParallaxBackground;
+import com.kelompok13.doodlequest.service.ApiScoreService;
+import com.kelompok13.doodlequest.service.AuthSession;
 
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.input.KeyCode;
@@ -28,6 +30,11 @@ public final class VictoryState extends GameState {
     // 1 = PLAY AGAIN
     private int selectedButton = 1;
 
+    private final ApiScoreService scoreService =
+            new ApiScoreService();
+
+    private boolean scoreSubmitted = false;
+
     public VictoryState(
             StateManager manager,
             double cameraY,
@@ -43,12 +50,15 @@ public final class VictoryState extends GameState {
 
     @Override
     public void onEnter() {
+
         AudioManager.stopMenuMusic();
         AudioManager.stopLevel1Music();
         AudioManager.stopLevel2Music();
         AudioManager.stopLevel3Music();
 
         AudioManager.playVictory();
+
+        submitFinalScore();
     }
 
     @Override
@@ -132,6 +142,40 @@ public final class VictoryState extends GameState {
         } else {
             restartGame();
         }
+    }
+
+    private void submitFinalScore() {
+
+        if (scoreSubmitted) {
+            return;
+        }
+
+        scoreSubmitted = true;
+
+        if (!AuthSession.isLoggedIn()) {
+            System.out.println(
+                    "Score tidak disimpan: pemain belum login."
+            );
+            return;
+        }
+
+        // Kirim skor ke backend
+        scoreService.saveScore(
+                finalScore,
+                AuthSession.getToken()
+        ).thenAccept(message -> {
+
+            System.out.println(message);
+
+        }).exceptionally(error -> {
+
+            System.err.println(
+                    "Gagal menyimpan score: "
+                            + error.getMessage()
+            );
+
+            return null;
+        });
     }
 
     private void restartGame() {
