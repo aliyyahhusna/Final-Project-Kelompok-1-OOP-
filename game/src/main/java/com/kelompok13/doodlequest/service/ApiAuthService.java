@@ -14,7 +14,7 @@ import java.util.concurrent.CompletableFuture;
 public final class ApiAuthService {
 
     private static final String BASE_URL =
-            "http://localhost:8080/api/auth";
+            "https://final-project-kelompok-1-oop-production.up.railway.app/api/auth";
 
     private final HttpClient client =
             HttpClient.newBuilder()
