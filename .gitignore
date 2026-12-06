@@ -2,3 +2,15 @@
 *.iml
 **/target/
 out/
+
+/data/
+/backend/data/
+*.mv.db
+*.trace.db
+
+.env
+.env.*
+!.env.example
+
+application-local.properties
+application-secret.properties
